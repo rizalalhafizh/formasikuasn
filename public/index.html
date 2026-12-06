@@ -3,188 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FormasiKuASN · Cari formasi CASN sesuai jurusanmu</title>
+  <title>FormasiKuASN · Cari formasi CASN</title>
   <meta name="description" content="Cari formasi CASN berdasarkan jurusan, provinsi, dan gaji. Persyaratan tiap formasi langsung terlihat. Bukan situs resmi BKN.">
-  <meta name="theme-color" content="#a51c22">
+  <meta name="theme-color" content="#fbfbfa">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#hasil">Langsung ke hasil</a>
-
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 16 16"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark-fill" viewBox="0 0 16 16"><path d="M4.5 2.5h7v11L8 11l-3.5 2.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 16 16"><path d="M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6.5" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 16 16"><path d="M5 3v10M5 13l-2-2M5 13l2-2M11 13V3M11 3L9 5M11 3l2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5L8 8M12 9.5v4h-9.5V4H6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M7 9a2.5 2.5 0 003.5 0l2-2A2.5 2.5 0 009 3.5l-.7.7M9 7a2.5 2.5 0 00-3.5 0l-2 2A2.5 2.5 0 007 12.5l.7-.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-building" viewBox="0 0 16 16"><path d="M3 14V3.5h6.5V14M9.5 7H13v7M2 14h12M5.2 6h2M5.2 8.5h2M5.2 11h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 16 16"><path d="M2.5 2.5h5l6 6-5 5-6-6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 16 16"><path d="M2.5 4.5h10a1 1 0 011 1v7a1 1 0 01-1 1h-10zM2.5 4.5l7.5-2v2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="10.8" cy="9" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.8c.7-2.6 2.8-4 5.2-4s4.5 1.4 5.2 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   </svg>
 
-  <div class="notice" role="note">
-    <div class="wrap">
-      <strong class="tag-tidak-resmi">Tidak resmi</strong>
-      <span>Data diolah ulang dari halaman Formasi SSCASN. Daftar hanya di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>. Kami tidak pernah meminta NIK, password, atau biaya.</span>
-    </div>
-  </div>
-
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="wordmark" href="./">Formasi<span>Ku</span>ASN</a>
-      <nav class="masthead-nav" aria-label="Utama">
-        <a href="#tentang">Tentang data</a>
-      </nav>
-    </div>
-  </header>
-
-  <section class="search-band">
-    <div class="wrap">
-      <h1 class="search-title">Cari formasi CASN yang menerima jurusanmu</h1>
-      <p class="search-lede" id="meta">Memuat data formasi…</p>
-      <form class="search-row" id="search-form" role="search" autocomplete="off">
-        <div class="field field-jurusan">
-          <label for="f-jurusan">Jurusan</label>
-          <div class="combo">
-            <input id="f-jurusan" type="text" placeholder="contoh: S-1 Teknologi Pendidikan" role="combobox"
-              aria-autocomplete="list" aria-expanded="false" aria-controls="jurusan-list" spellcheck="false">
-            <button type="button" class="combo-clear" id="jurusan-clear" aria-label="Hapus jurusan" hidden><svg><use href="#i-x"/></svg></button>
-            <ul id="jurusan-list" class="combo-list" role="listbox" hidden></ul>
-          </div>
-        </div>
-        <div class="field field-q">
-          <label for="f-q">Kata kunci <span class="opt">(opsional)</span></label>
-          <input id="f-q" type="search" placeholder="jabatan, unit, atau kota">
-        </div>
-        <button type="submit" class="btn btn-primary btn-search">Cari</button>
-      </form>
-    </div>
-  </section>
-
-  <div class="wrap layout">
-    <aside class="filters" id="filters" aria-label="Filter">
-      <div class="filters-head">
-        <h2>Saring hasil</h2>
-        <button type="button" class="linkish" id="btn-reset">Hapus semua</button>
-        <button type="button" class="icon-btn sheet-close" id="sheet-close" aria-label="Tutup filter"><svg><use href="#i-x"/></svg></button>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#d1242f"/><path d="M6.5 5.5h7.5M6.5 10h5M6.5 5.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">FormasiKuASN</span>
       </div>
 
-      <fieldset class="facet" data-facet="provinsi">
-        <legend>Provinsi</legend>
-        <input type="search" class="facet-search" placeholder="Cari provinsi" aria-label="Cari provinsi">
-        <button type="button" class="linkish preset" id="preset-jawa">Pilih semua Pulau Jawa</button>
-        <div class="facet-options"></div>
-        <button type="button" class="linkish facet-more" hidden></button>
-      </fieldset>
+      <button type="button" class="side-search" id="open-search">
+        <svg><use href="#i-search"/></svg><span>Cari jurusan</span><kbd id="kbd-hint">Ctrl K</kbd>
+      </button>
 
-      <fieldset class="facet" data-facet="instansi">
-        <legend>Instansi</legend>
-        <div class="facet-options"></div>
-        <button type="button" class="linkish facet-more" hidden></button>
-      </fieldset>
+      <nav class="side-group" aria-label="Tampilan">
+        <button type="button" class="side-item" data-view="hasil"><svg><use href="#i-list"/></svg><span>Semua formasi</span><span class="side-count" id="count-all"></span></button>
+        <button type="button" class="side-item" data-view="shortlist"><svg><use href="#i-bookmark"/></svg><span>Disimpan</span><span class="side-count" id="count-saved">0</span></button>
+      </nav>
 
-      <fieldset class="facet" data-facet="jenis">
-        <legend>Jenis formasi</legend>
-        <div class="facet-options"></div>
-      </fieldset>
+      <div class="side-group">
+        <p class="side-label">Pintasan filter</p>
+        <button type="button" class="side-item" data-preset="jawa" aria-pressed="false"><span class="dot" style="--c:#d1242f"></span><span>Pulau Jawa</span></button>
+        <button type="button" class="side-item" data-preset="notoefl" aria-pressed="false"><span class="dot" style="--c:#1a7f64"></span><span>Tanpa TOEFL/IELTS</span></button>
+        <button type="button" class="side-item" data-preset="nostr" aria-pressed="false"><span class="dot" style="--c:#b35900"></span><span>Tanpa STR</span></button>
+        <button type="button" class="side-item" data-preset="gaji8" aria-pressed="false"><span class="dot" style="--c:#2b5fd9"></span><span>Penghasilan ≥ Rp8 jt</span></button>
+      </div>
 
-      <fieldset class="facet">
-        <legend>Penghasilan maksimal</legend>
-        <div class="radio-list" id="f-gaji">
-          <label><input type="radio" name="gaji" value="" checked> Berapa saja</label>
-          <label><input type="radio" name="gaji" value="5000000"> Minimal Rp5 juta</label>
-          <label><input type="radio" name="gaji" value="8000000"> Minimal Rp8 juta</label>
-          <label><input type="radio" name="gaji" value="10000000"> Minimal Rp10 juta</label>
-          <label><input type="radio" name="gaji" value="15000000"> Minimal Rp15 juta</label>
-        </div>
-      </fieldset>
-
-      <fieldset class="facet">
-        <legend>Usia kamu saat mendaftar</legend>
-        <div class="inline-field">
-          <input id="f-usia" type="number" inputmode="numeric" min="17" max="60" placeholder="27" aria-describedby="usia-hint">
-          <span>tahun</span>
-        </div>
-        <p class="hint" id="usia-hint">Sembunyikan formasi yang batas usianya tidak cocok.</p>
-      </fieldset>
-
-      <fieldset class="facet">
-        <legend>Syarat</legend>
-        <label class="check"><input type="checkbox" id="f-nostr"> <span>Tanpa STR</span></label>
-        <label class="check"><input type="checkbox" id="f-notoefl"> <span>Tanpa sertifikat TOEFL/IELTS</span></label>
-        <label class="check"><input type="checkbox" id="f-lokasipasti"> <span>Hanya lokasi yang jelas</span></label>
-      </fieldset>
-
-      <div class="sheet-foot">
-        <button type="button" class="btn btn-primary btn-block" id="sheet-apply">Lihat hasil</button>
+      <div class="side-foot">
+        <p class="side-meta" id="meta">Memuat data…</p>
+        <p class="side-note"><svg><use href="#i-info"/></svg><span>Tidak resmi. Daftar hanya di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</span></p>
       </div>
     </aside>
+    <div class="scrim" id="scrim" hidden></div>
 
-    <main id="hasil" class="results" tabindex="-1">
-      <div class="results-head">
-        <div class="view-switch" role="tablist" aria-label="Tampilan">
-          <button type="button" role="tab" id="tab-hasil" aria-selected="true">Semua hasil</button>
-          <button type="button" role="tab" id="tab-shortlist" aria-selected="false">Disimpan <span class="count" id="sl-count">0</span></button>
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn only-mobile" id="open-nav" aria-label="Buka navigasi"><svg><use href="#i-menu"/></svg></button>
+        <span class="topbar-brand only-mobile"><svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#d1242f"/><path d="M6.5 5.5h7.5M6.5 10h5M6.5 5.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>FormasiKuASN</span>
+        <div class="crumbs"><span class="muted">Formasi CASN 2026</span><svg class="sep"><use href="#i-chev"/></svg><span id="crumb-view">Semua formasi</span></div>
+        <a class="ghost-link hide-sm" href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN resmi <svg><use href="#i-external"/></svg></a>
+      </header>
+
+      <section class="searchbar">
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <svg class="search-icon"><use href="#i-search"/></svg>
+          <div class="combo">
+            <label for="f-jurusan" class="sr">Jurusan</label>
+            <input id="f-jurusan" type="text" placeholder="Ketik jurusanmu, mis. S-1 Teknologi Pendidikan" role="combobox"
+              aria-autocomplete="list" aria-expanded="false" aria-controls="jurusan-list" spellcheck="false">
+            <ul id="jurusan-list" class="menu combo-list" role="listbox" hidden></ul>
+          </div>
+          <button type="button" class="icon-btn" id="jurusan-clear" aria-label="Hapus jurusan" hidden><svg><use href="#i-x"/></svg></button>
+          <span class="search-divider" aria-hidden="true"></span>
+          <label for="f-q" class="sr">Kata kunci</label>
+          <input id="f-q" class="search-q" type="search" placeholder="Jabatan, unit, kota">
+        </form>
+      </section>
+
+      <section class="toolbar" aria-label="Filter dan tampilan">
+        <div class="chips" id="applied"></div>
+        <div class="filter-anchor">
+          <button type="button" class="btn btn-ghost" id="btn-filter" aria-haspopup="dialog" aria-expanded="false"><svg><use href="#i-plus"/></svg>Filter</button>
+          <div class="menu filter-menu" id="filter-menu" role="dialog" aria-label="Tambah filter" hidden>
+            <div class="fm-props" id="fm-props"></div>
+            <div class="fm-values" id="fm-values"></div>
+          </div>
         </div>
-        <h2 class="count-title" id="count-title" aria-live="polite"></h2>
-        <div class="results-tools">
-          <button type="button" class="btn btn-secondary btn-filter" id="btn-filter"><svg><use href="#i-filter"/></svg> Filter <span class="count" id="filter-count" hidden></span></button>
-          <label class="sort"><span class="sort-label">Urutkan</span>
+        <div class="toolbar-right">
+          <label class="select-btn"><svg><use href="#i-sort"/></svg><span class="sr">Urutkan</span>
             <select id="f-sort">
               <option value="kebutuhan">Kebutuhan terbanyak</option>
               <option value="gaji">Penghasilan tertinggi</option>
               <option value="jabatan">Nama jabatan A–Z</option>
             </select>
           </label>
-          <button type="button" class="btn btn-secondary" id="btn-csv" aria-label="Unduh CSV"><svg><use href="#i-download"/></svg> <span>CSV</span></button>
+          <button type="button" class="btn btn-ghost" id="btn-csv" aria-label="Unduh CSV"><svg><use href="#i-download"/></svg><span class="hide-sm">CSV</span></button>
         </div>
-        <div class="applied" id="applied" aria-label="Filter aktif"></div>
-      </div>
+      </section>
 
-      <div class="col-head" aria-hidden="true">
-        <span>Jabatan dan unit kerja</span><span>Lokasi</span><span class="r">Kebutuhan</span><span class="r">Penghasilan/bulan</span><span></span>
+      <section class="summary" aria-live="polite">
+        <h1 id="count-title"></h1>
+        <p id="count-sub"></p>
+      </section>
+
+      <div class="table" role="table" aria-label="Daftar formasi">
+        <div class="thead" role="row">
+          <span role="columnheader" class="c-main">Jabatan</span>
+          <span role="columnheader" class="c-prov">Lokasi</span>
+          <span role="columnheader" class="c-num">Kebutuhan</span>
+          <span role="columnheader" class="c-num c-gaji">Penghasilan/bln</span>
+          <span role="columnheader" class="c-syarat">Syarat</span>
+          <span role="columnheader" class="c-act"><span class="sr">Simpan</span></span>
+        </div>
+        <div id="list" role="rowgroup"></div>
       </div>
-      <ol class="list" id="list"></ol>
-      <button type="button" id="btn-more" class="btn btn-secondary btn-more" hidden></button>
+      <div class="more-wrap"><button type="button" id="btn-more" class="btn btn-ghost" hidden></button></div>
+
+      <footer class="footer">
+        <p><b>Tentang data.</b> Formasi diambil dari endpoint publik halaman Formasi <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a> dua kali sehari. Provinsi ditebak dari nama unit kerja memakai daftar 514 kabupaten/kota; label <i>perkiraan</i> berarti kemungkinan kantor pusat. Penghasilan adalah rentang versi instansi. Jika ada perbedaan, yang berlaku adalah portal resmi dan pengumuman instansi.</p>
+        <p>FormasiKuASN gratis dan tidak berafiliasi dengan BKN, KemenPAN-RB, atau instansi mana pun. Kami tidak pernah meminta NIK, password, atau biaya.</p>
+      </footer>
     </main>
   </div>
 
-  <footer class="footer" id="tentang">
-    <div class="wrap footer-grid">
-      <div>
-        <h2>Tentang data</h2>
-        <p>Formasi diambil dari endpoint publik halaman Formasi <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a> beberapa kali sehari, lalu diringkas supaya cepat dicari. Kalau ada beda, yang berlaku adalah portal resmi dan pengumuman instansi.</p>
-      </div>
-      <div>
-        <h2>Cara membaca</h2>
-        <p><b>Provinsi</b> ditebak dari nama unit kerja karena portal tidak mencantumkannya. Tanda <i>perkiraan</i> berarti kemungkinan kantor pusat di Jakarta. <b>Penghasilan</b> adalah rentang yang dicantumkan instansi; cara hitungnya berbeda antar instansi.</p>
-      </div>
-      <div>
-        <h2>FormasiKuASN</h2>
-        <p>Proyek gratis untuk teman-teman yang sedang berjuang di seleksi CASN. Tidak berafiliasi dengan BKN, KemenPAN-RB, atau instansi mana pun.</p>
-      </div>
-    </div>
-  </footer>
-
-  <template id="tpl-item">
-    <li class="item">
-      <div class="item-main">
-        <button type="button" class="item-title" aria-expanded="false"></button>
-        <p class="item-unit"></p>
-        <p class="item-tags"></p>
-      </div>
-      <div class="item-loc"></div>
-      <div class="item-num item-kebutuhan"></div>
-      <div class="item-num item-gaji"></div>
-      <div class="item-actions">
-        <button type="button" class="icon-btn save" aria-pressed="false"><svg><use href="#i-bookmark"/></svg><span class="sr">Simpan</span></button>
-      </div>
-      <div class="item-detail" hidden></div>
-    </li>
-  </template>
-
+  <div class="toast" id="toast" role="status" hidden></div>
   <script src="app.js" type="module"></script>
 </body>
 </html>

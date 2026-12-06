@@ -7,14 +7,15 @@ Pencari formasi CASN yang lebih mudah: masukkan jurusan, lihat semua formasi yan
 ## Fitur MVP
 
 - Cari berdasarkan jurusan (toleran penulisan, mis. "s1 teknologi pendidikan").
-- Filter instansi, provinsi, jenis formasi, gaji maksimal, usia, butuh STR.
-- Persyaratan dokumen tiap formasi tampil langsung (Wajib/Opsional) tanpa membuka satu per satu.
-- Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`) memakai daftar resmi 514 kabupaten/kota (`scripts/wilayah.json`, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT) plus kata kunci tambahan seperti nama taman nasional. Hasilnya diberi label pasti / perkiraan kantor pusat / belum diketahui. Ada tombol cepat "Pilih semua Pulau Jawa".
-- Shortlist tersimpan di browser, export CSV, dan link bisa dibagikan (filter tersimpan di URL, `#buka=<id>` membuka satu formasi).
+- Filter provinsi, instansi, jenis formasi, penghasilan minimal, usia, tanpa STR, tanpa TOEFL/IELTS, lewat menu filter dua panel dengan jumlah formasi per opsi. Filter aktif tampil sebagai chip yang bisa diubah atau dihapus.
+- Pintasan di sidebar: Pulau Jawa, Tanpa TOEFL/IELTS, Tanpa STR, Penghasilan minimal Rp8 jt.
+- Persyaratan dokumen tiap formasi tampil langsung saat baris dibuka, lengkap dengan checklist dokumen siap. Centang tersimpan di browser dan ikut berlaku di formasi lain yang meminta dokumen sama.
+- Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`) memakai daftar resmi 514 kabupaten/kota (`scripts/wilayah.json`, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT) plus kata kunci tambahan seperti nama taman nasional. Hasilnya diberi label pasti / perkiraan kantor pusat / belum diketahui. Unit yang menyebut dua provinsi (mis. "Wilayah Maluku dan Papua") tidak ditebak.
+- Simpan formasi (tersimpan di browser), export CSV, dan link bisa dibagikan (filter tersimpan di URL, `#buka=<id>` membuka satu formasi).
 
 ## Desain
 
-Referensi utama: pola layanan GOV.UK (mis. *Find teacher training courses*): kolom filter di kiri dengan jumlah hasil per opsi, judul jumlah hasil yang besar, filter aktif bisa dihapus satu per satu, dan daftar hasil yang padat tanpa kartu. Prinsipnya: kontras tinggi, satu warna aksen (kuning fokus), tanpa gradien, tanpa emoji, angka rata kanan dengan tabular figures, dan semua bisa dipakai dengan keyboard. Di HP, filter terbuka sebagai lembar penuh dengan tombol "Lihat N formasi".
+Gaya aplikasi kerja yang bersih seperti Linear: sidebar untuk tampilan dan pintasan filter, kolom pencarian jurusan (Ctrl K / ⌘K atau `/`), chip filter "Properti | operator | nilai", dan tabel padat yang bisa dibuka per baris. Font Geist, latar terang dengan garis tipis, satu warna biru untuk interaksi, merah hanya di logo, tombol utama hitam. Mengikuti mode gelap sistem. Tanpa gradien, tanpa emoji, angka memakai tabular figures, semua bisa dipakai dengan keyboard. Di HP, sidebar menjadi menu samping, baris tabel menjadi dua baris, dan menu filter tampil sebagai lembar bawah dengan tombol "Lihat N formasi".
 
 ## Menjalankan
 
