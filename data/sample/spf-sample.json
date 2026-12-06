@@ -1,0 +1,403 @@
+[
+ {
+  "id": "sample-000",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Arsiparis Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-1 ADMINISTRASI NEGARA | S-1 TEKNOLOGI PENDIDIKAN | S-1 ILMU KOMUNIKASI | S-1 KEARSIPAN | S-1 MANAJEMEN",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Perhutanan Sosial | Balai Perhutanan Sosial Yogyakarta | Subbagian Tata Usaha",
+  "is_disabilitas": null,
+  "jumlah": 1,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2785700,
+  "penghasilan_max": 8000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Arsiparis Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-001",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Arsiparis Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-1 ADMINISTRASI NEGARA | S-1 TEKNOLOGI PENDIDIKAN | S-1 ILMU KOMUNIKASI | S-1 KEARSIPAN | S-1 MANAJEMEN",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Pengelolaan Hutan Lestari | Balai Pengelolaan Hutan Lestari Wilayah XVII | Subbagian Tata Usaha",
+  "is_disabilitas": null,
+  "jumlah": 1,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2785700,
+  "penghasilan_max": 8000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Arsiparis Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-002",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Arsiparis Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-1 ADMINISTRASI NEGARA | S-1 TEKNOLOGI PENDIDIKAN | S-1 ILMU KOMUNIKASI | S-1 KEARSIPAN | S-1 MANAJEMEN",
+  "lokasi_formasi": "Kementerian Kehutanan | Sekretariat Jenderal | Biro Umum | Bagian Rumah Tangga Kementerian",
+  "is_disabilitas": null,
+  "jumlah": 7,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2785700,
+  "penghasilan_max": 8000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Arsiparis Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-003",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "PENYANDANG DISABILITAS",
+  "nama_jabatan": "Arsiparis Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-1 ADMINISTRASI NEGARA | S-1 TEKNOLOGI PENDIDIKAN | S-1 ILMU KOMUNIKASI | S-1 KEARSIPAN | S-1 MANAJEMEN",
+  "lokasi_formasi": "Kementerian Kehutanan | Sekretariat Jenderal | Biro Hukum | Subbagian Tata Usaha",
+  "is_disabilitas": "1",
+  "jumlah": 1,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2785700,
+  "penghasilan_max": 8000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Arsiparis Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-004",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Pranata Hubungan Masyarakat Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-1 ILMU KOMUNIKASI | S-1 HUBUNGAN MASYARAKAT | S-1 TEKNOLOGI PENDIDIKAN | S-1 DESAIN KOMUNIKASI VISUAL",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Konservasi Sumber Daya Alam dan Ekosistem | Balai Taman Nasional Gunung Palung | Subbagian Tata Usaha",
+  "is_disabilitas": null,
+  "jumlah": 2,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2785700,
+  "penghasilan_max": 8000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Pranata Hubungan Masyarakat Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-005",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Manggala Agni Pemula",
+  "group_pendidikan": "",
+  "nama_pendidikan": "SLTA SEDERAJAT | SMK KEHUTANAN",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Konservasi Sumber Daya Alam dan Ekosistem | Balai Taman Nasional Baluran | Seksi Pengelolaan Taman Nasional Wilayah I",
+  "is_disabilitas": null,
+  "jumlah": 9,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2184000,
+  "penghasilan_max": 6000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Manggala Agni Pemula.",
+  "persyaratan": [
+   {
+    "nama": "Sertifikat Kompetensi bidang Pengendalian Kebakaran Hutan dan bidang kehutanan lainnya",
+    "mandatory": 0
+   },
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-006",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "PUTRA/PUTRI PAPUA",
+  "nama_jabatan": "Pengendali Ekosistem Hutan Pemula",
+  "group_pendidikan": "",
+  "nama_pendidikan": "SMK PERKEBUNAN | SMK PERTANIAN | SMK KEHUTANAN",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Penegakan Hukum Kehutanan | Balai Pengendalian Kebakaran Hutan Wilayah Sulawesi | Seksi Wilayah I",
+  "is_disabilitas": null,
+  "jumlah": 1,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2184000,
+  "penghasilan_max": 6000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Pengendali Ekosistem Hutan Pemula.",
+  "persyaratan": [
+   {
+    "nama": "Sertifikat Kompetensi bidang Pengendalian Kebakaran Hutan dan bidang kehutanan lainnya",
+    "mandatory": 0
+   },
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-007",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Badan Gizi Nasional",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "PENELAAH TEKNIS KEBIJAKAN",
+  "group_pendidikan": "",
+  "nama_pendidikan": "D-IV AKUNTANSI | S-1 AKUNTANSI | S-1 MANAJEMEN | S-1 HUKUM | S-1 ADMINISTRASI PUBLIK",
+  "lokasi_formasi": "Badan Gizi Nasional | KPPG Kelas II Pemalang | Subbagian Tata Usaha KPPG Kelas II Pemalang",
+  "is_disabilitas": null,
+  "jumlah": 3,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 6360320,
+  "penghasilan_max": 7700650,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk PENELAAH TEKNIS KEBIJAKAN.",
+  "persyaratan": [
+   {
+    "nama": "Surat Pernyataan Kesediaan Penempatan",
+    "mandatory": 1
+   },
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-008",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Badan Gizi Nasional",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "PENELAAH TEKNIS KEBIJAKAN",
+  "group_pendidikan": "",
+  "nama_pendidikan": "D-IV AKUNTANSI | S-1 AKUNTANSI | S-1 MANAJEMEN | S-1 HUKUM | S-1 ADMINISTRASI PUBLIK",
+  "lokasi_formasi": "Badan Gizi Nasional | KPPG Kelas II Penajam Paser Utara | Subbagian Tata Usaha KPPG Kelas II Penajam Paser Utara",
+  "is_disabilitas": null,
+  "jumlah": 3,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 6360320,
+  "penghasilan_max": 7700650,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk PENELAAH TEKNIS KEBIJAKAN.",
+  "persyaratan": [
+   {
+    "nama": "Surat Pernyataan Kesediaan Penempatan",
+    "mandatory": 1
+   },
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-009",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Badan Pemeriksa Keuangan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "PENYANDANG DISABILITAS",
+  "nama_jabatan": "PENGOLAH DATA DAN INFORMASI",
+  "group_pendidikan": "",
+  "nama_pendidikan": "D-III AKUNTANSI | D-III MANAJEMEN | D-III ADMINISTRASI PUBLIK",
+  "lokasi_formasi": "Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara",
+  "is_disabilitas": "1",
+  "jumlah": 7,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 13000000,
+  "penghasilan_max": 14000000,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk PENGOLAH DATA DAN INFORMASI.",
+  "persyaratan": [
+   {
+    "nama": "Surat pernyataan bermeterai bebas dari permasalahan hukum, kondisi kesehatan, serta kesediaan tidak mengajukan mutasi.",
+    "mandatory": 1
+   },
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-010",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Agama",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Dosen Lektor",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-3 KIMIA",
+  "lokasi_formasi": "Kementerian Agama | UIN Sunan Gunung Djati Bandung | Fakultas Sains dan Teknologi | Jurusan Kimia",
+  "is_disabilitas": null,
+  "jumlah": 1,
+  "usia_min": 18,
+  "usia_max": 40,
+  "penghasilan_min": 7982800,
+  "penghasilan_max": 9005600,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Dosen Lektor.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-011",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Agama",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Dosen Asisten Ahli",
+  "group_pendidikan": "",
+  "nama_pendidikan": "S-2 STUDI ISLAM",
+  "lokasi_formasi": "Kementerian Agama | UIN Palopo | Fakultas Ushuluddin, Adab, dan Dakwah | Program Studi Ilmu Al Quran dan Tafsir",
+  "is_disabilitas": null,
+  "jumlah": 4,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 7982800,
+  "penghasilan_max": 9005600,
+  "is_butuh_str": null,
+  "jobdesc": "Contoh deskripsi tugas untuk Dosen Asisten Ahli.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   }
+  ]
+ },
+ {
+  "id": "sample-012",
+  "nama_event": "Seleksi CASN Nasional 2026 (contoh)",
+  "instansi": "Kementerian Kehutanan",
+  "jenis_pengadaan": "CPNS",
+  "jenis_formasi": "UMUM",
+  "nama_jabatan": "Medik Veteriner Ahli Pertama",
+  "group_pendidikan": "",
+  "nama_pendidikan": "PROFESI DOKTER HEWAN",
+  "lokasi_formasi": "Kementerian Kehutanan | Direktorat Jenderal Konservasi Sumber Daya Alam dan Ekosistem | Balai Taman Nasional Wakatobi | Seksi Wilayah III",
+  "is_disabilitas": null,
+  "jumlah": 4,
+  "usia_min": 18,
+  "usia_max": 35,
+  "penghasilan_min": 2903600,
+  "penghasilan_max": 8500000,
+  "is_butuh_str": 1,
+  "jobdesc": "Contoh deskripsi tugas untuk Medik Veteriner Ahli Pertama.",
+  "persyaratan": [
+   {
+    "nama": "Transkrip nilai asli (bukan hasil legalisir) yang memuat informasi Indeks Prestasi Kumulatif (IPK).",
+    "mandatory": 1
+   },
+   {
+    "nama": "Scan berwarna Surat Lamaran dan Pernyataan yang dihasilkan dan diunduh dari laman SSCASN, ditandatangani pelamar.",
+    "mandatory": 1
+   },
+   {
+    "nama": "Sertifikat TOEFL (ITP atau prediction) paling rendah 450 atau skor IELTS paling rendah 5.0 dalam 2 tahun terakhir.",
+    "mandatory": 1
+   }
+  ]
+ }
+]

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FormasiKuASN · Cari formasi CASN lebih cepat</title>
+  <meta name="description" content="Cari formasi CASN berdasarkan jurusan, lokasi, dan gaji. Persyaratan tiap formasi langsung terlihat. Bukan situs resmi BKN.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="disclaimer" role="note">
+    <strong>Bukan situs resmi.</strong> FormasiKuASN mengolah ulang data publik dari halaman Formasi SSCASN untuk memudahkan pencarian.
+    Pendaftaran dan informasi resmi hanya di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.
+    Kami tidak pernah meminta NIK, password, atau biaya.
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <h1>FormasiKuASN</h1>
+      <p>Masukkan jurusanmu, lihat semua formasi yang cocok beserta syarat dan gajinya.</p>
+    </div>
+    <div class="meta" id="meta">Memuat data…</div>
+  </header>
+
+  <main>
+    <section class="filters" aria-label="Filter">
+      <label class="wide">Jurusan
+        <input id="f-jurusan" list="jurusan-list" placeholder="mis. S-1 Teknologi Pendidikan" autocomplete="off">
+        <datalist id="jurusan-list"></datalist>
+      </label>
+      <label>Kata kunci
+        <input id="f-q" placeholder="jabatan, unit, kota…" autocomplete="off">
+      </label>
+      <label>Instansi
+        <select id="f-instansi"><option value="">Semua instansi</option></select>
+      </label>
+      <label>Provinsi
+        <select id="f-provinsi"><option value="">Semua provinsi</option></select>
+      </label>
+      <label>Jenis formasi
+        <select id="f-jenis"><option value="">Semua jenis</option></select>
+      </label>
+      <label>Gaji maks minimal (Rp)
+        <input id="f-gaji" type="number" min="0" step="500000" placeholder="mis. 7000000">
+      </label>
+      <label>Usia saya
+        <input id="f-usia" type="number" min="17" max="60" placeholder="mis. 27">
+      </label>
+      <label>STR
+        <select id="f-str">
+          <option value="">Semua</option>
+          <option value="0">Tanpa STR</option>
+          <option value="1">Butuh STR</option>
+        </select>
+      </label>
+      <label>Urutkan
+        <select id="f-sort">
+          <option value="kebutuhan">Kebutuhan terbanyak</option>
+          <option value="gaji">Gaji maks tertinggi</option>
+          <option value="jabatan">Jabatan A–Z</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="btn-reset" type="button" class="ghost">Reset</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Tampilan">
+      <button id="tab-hasil" class="active" type="button">Hasil</button>
+      <button id="tab-shortlist" type="button">Shortlist (<span id="sl-count">0</span>)</button>
+      <span class="spacer"></span>
+      <button id="btn-csv" type="button" class="ghost">Export CSV</button>
+    </nav>
+
+    <p id="summary" class="summary"></p>
+    <div class="table-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th aria-label="Simpan"></th>
+            <th>Jabatan &amp; instansi</th>
+            <th>Lokasi</th>
+            <th>Jenis</th>
+            <th class="num">Kebutuhan</th>
+            <th class="num">Penghasilan/bulan</th>
+            <th class="num">Usia</th>
+            <th aria-label="Detail"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <button id="btn-more" type="button" class="more" hidden>Tampilkan lebih banyak</button>
+  </main>
+
+  <footer>
+    <p>Lokasi provinsi ditebak dari nama unit kerja. Label <span class="badge tebakan">tebakan</span> berarti kemungkinan kantor pusat di Jakarta; cek alamat di portal resmi.
+    Rentang penghasilan sesuai yang dicantumkan instansi, cara hitungnya bisa berbeda antar instansi.</p>
+    <p>Proyek gratis untuk teman-teman pejuang CASN.</p>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
