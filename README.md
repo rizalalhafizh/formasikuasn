@@ -12,6 +12,10 @@ Pencari formasi CASN yang lebih mudah: masukkan jurusan, lihat semua formasi yan
 - Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`), dengan label pasti / tebakan / belum diketahui.
 - Shortlist tersimpan di browser, export CSV, dan link bisa dibagikan (filter tersimpan di URL, `#buka=<id>` membuka satu formasi).
 
+## Desain
+
+Referensi utama: pola layanan GOV.UK (mis. *Find teacher training courses*): kolom filter di kiri dengan jumlah hasil per opsi, judul jumlah hasil yang besar, filter aktif bisa dihapus satu per satu, dan daftar hasil yang padat tanpa kartu. Prinsipnya: kontras tinggi, satu warna aksen (kuning fokus), tanpa gradien, tanpa emoji, angka rata kanan dengan tabular figures, dan semua bisa dipakai dengan keyboard. Di HP, filter terbuka sebagai lembar penuh dengan tombol "Lihat N formasi".
+
 ## Menjalankan
 
 Butuh Node.js 18+.
