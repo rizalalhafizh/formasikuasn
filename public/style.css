@@ -1,6 +1,7 @@
 /* FormasiKuASN — utilitarian, data-dense, high-contrast.
    Primary reference: GOV.UK service patterns (search + filter column + list).
-   Rules: no gradients, no card grid, no emoji, one accent (focus yellow). */
+   Colour: merah (Indonesian red) masthead, ink for actions, blue for links,
+   yellow only as the keyboard-focus signal. No gradients, cards, or emoji. */
 
 :root {
   --ink: #0b0c0c;
@@ -9,7 +10,8 @@
   --line: #b1b4b6;
   --line-soft: #e1e4e6;
   --bg-soft: #f3f2f1;
-  --navy: #0b2e4f;
+  --brand: #a51c22;
+  --action: #0b0c0c;
   --link: #1a4f8b;
   --focus: #ffdd00;
   --ok: #00703c;
@@ -44,10 +46,10 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .notice { border-bottom: 1px solid var(--line-soft); font-size: 14px; color: var(--ink-2); }
 .notice .wrap { display: flex; gap: 10px; align-items: baseline; padding-top: 8px; padding-bottom: 8px; }
 .tag-tidak-resmi { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--ink); color: #fff; padding: 2px 6px; }
-.masthead { background: var(--navy); color: #fff; border-bottom: 8px solid var(--focus); }
+.masthead { background: var(--brand); color: #fff; }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .wordmark { color: #fff; font-weight: 700; font-size: 22px; letter-spacing: -.01em; text-decoration: none; }
-.wordmark span { color: var(--focus); }
+.wordmark span { font-weight: 400; }
 .masthead-nav a { color: #fff; font-size: 15px; }
 
 /* Search band */
@@ -63,7 +65,7 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .combo-clear { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
 .combo-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: #fff; border: 2px solid var(--ink); border-top: 0; max-height: 340px; overflow: auto; box-shadow: 0 6px 16px rgba(11, 12, 12, .12); }
 .combo-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; cursor: pointer; border-top: 1px solid var(--line-soft); }
-.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--navy); color: #fff; }
+.combo-list li[aria-selected="true"], .combo-list li:hover { background: var(--action); color: #fff; }
 .combo-list li[aria-selected="true"] .n, .combo-list li:hover .n { color: #dfe7ef; }
 .combo-list .n { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .combo-list mark { background: none; color: inherit; font-weight: 700; }
@@ -72,8 +74,8 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 2px solid transparent; border-radius: 0; cursor: pointer; font-weight: 600; text-decoration: none; }
-.btn-primary { background: var(--navy); color: #fff; box-shadow: 0 2px 0 var(--ink); }
-.btn-primary:hover { background: #082238; }
+.btn-primary { background: var(--action); color: #fff; box-shadow: 0 2px 0 #000; }
+.btn-primary:hover { background: #2a2f33; }
 .btn-secondary { background: #fff; color: var(--ink); border-color: var(--ink); }
 .btn-secondary:hover { background: var(--bg-soft); }
 .btn-search { height: 48px; padding: 0 26px; font-size: 17px; }
@@ -96,14 +98,14 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .facet-search { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line); margin-bottom: 8px; }
 .facet-options { display: grid; gap: 2px; }
 .check { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; padding: 4px 0; cursor: pointer; font-size: 15px; line-height: 1.35; }
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
 .check .n { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
 .check.zero { color: var(--ink-3); }
 .facet-more { margin-top: 6px; font-size: 15px; }
 .preset { display: block; margin: 0 0 8px; font-size: 15px; }
 .radio-list { display: grid; gap: 4px; }
 .radio-list label { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
-.radio-list input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+.radio-list input { width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
 .inline-field { display: flex; align-items: center; gap: 8px; }
 .inline-field input { width: 84px; height: 40px; padding: 0 10px; border: 2px solid var(--ink); }
 .hint { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
@@ -153,9 +155,9 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .item-kebutuhan b { font-size: 20px; }
 .item-kebutuhan span, .item-gaji span { display: none; font-size: 13px; color: var(--ink-3); }
 .item-gaji b { font-weight: 600; }
-.save[aria-pressed="true"] { color: var(--navy); }
+.save[aria-pressed="true"] { color: var(--brand); }
 .save:hover { color: var(--ink); }
-.item.saved .item-main { box-shadow: -12px 0 0 -8px var(--focus); }
+
 
 /* Detail */
 .item-detail { grid-column: 1 / -1; margin-top: 6px; padding: 18px 20px; background: var(--bg-soft); border-left: 4px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
@@ -185,7 +187,7 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .empty ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
 
 /* Footer */
-.footer { background: var(--bg-soft); border-top: 4px solid var(--navy); padding: 32px 0 40px; color: var(--ink-2); font-size: 15px; }
+.footer { background: var(--bg-soft); border-top: 4px solid var(--brand); padding: 32px 0 40px; color: var(--ink-2); font-size: 15px; }
 .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
 .footer h2 { font-size: 16px; color: var(--ink); margin-bottom: 6px; }
 
