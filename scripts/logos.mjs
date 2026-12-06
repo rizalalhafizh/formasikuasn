@@ -1,9 +1,10 @@
 // Ambil logo instansi dari Wikipedia bahasa Indonesia (gambar utama artikel) lalu simpan
 // sebagai PNG kecil di public/logo/. Dijalankan lewat GitHub Actions (update-logos.yml)
 // karena lingkungan pengembangan tidak selalu bisa mengakses Wikimedia.
-// Pakai: node scripts/logos.mjs
+// Pakai: node scripts/logos.mjs          (hanya ambil logo yang belum ada)
+//       node scripts/logos.mjs --semua  (ambil ulang semua logo)
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const UA = 'FormasiKuASN-logo-fetch/0.1';
 export const ARTIKEL = {
@@ -16,7 +17,7 @@ export const ARTIKEL = {
   'Kepolisian Negara': 'Kepolisian Negara Republik Indonesia',
   'Kementerian Kelautan dan Perikanan': 'Kementerian Kelautan dan Perikanan Republik Indonesia',
   'Badan Gizi Nasional': 'Badan Gizi Nasional',
-  'Kementerian Koperasi': 'Kementerian Koperasi Republik Indonesia',
+  'Kementerian Koperasi': ['Kementerian Koperasi Republik Indonesia', 'Kementerian Koperasi dan Usaha Kecil dan Menengah Republik Indonesia'],
   'Kementerian Imigrasi dan Pemasyarakatan': 'Kementerian Imigrasi dan Pemasyarakatan Republik Indonesia',
   'Badan Intelijen Negara': 'Badan Intelijen Negara',
   'Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional': 'Kementerian Kependudukan dan Pembangunan Keluarga Republik Indonesia',
@@ -34,25 +35,47 @@ export const ARTIKEL = {
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-await mkdir('public/logo', { recursive: true });
-const hasil = {};
-for (const [instansi, judul] of Object.entries(ARTIKEL)) {
-  const api = `https://id.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=128&pilicense=any&titles=${encodeURIComponent(judul)}`;
-  try {
-    const res = await fetch(api, { headers: { 'User-Agent': UA } });
-    const page = Object.values((await res.json()).query?.pages || {})[0];
-    const thumb = page?.thumbnail?.source;
-    if (!thumb) { console.log(`- ${instansi}: tidak ada gambar utama`); continue; }
-    const img = await fetch(thumb, { headers: { 'User-Agent': UA } });
-    if (!img.ok) { console.log(`- ${instansi}: gagal unduh ${img.status}`); continue; }
-    const file = `${slug(instansi)}.png`;
-    await writeFile(`public/logo/${file}`, Buffer.from(await img.arrayBuffer()));
-    hasil[instansi] = { file, sumber: `https://id.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`, berkas: page.pageimage };
-    console.log(`+ ${instansi}: ${page.pageimage}`);
-  } catch (err) {
-    console.log(`- ${instansi}: ${err.message}`);
+
+// Wikimedia membatasi jumlah permintaan. Bila ditolak (429 atau balasan bukan JSON), tunggu lalu coba lagi.
+async function ambil(url, as = 'json') {
+  for (let coba = 1; coba <= 4; coba++) {
+    const res = await fetch(url, { headers: { 'User-Agent': UA } });
+    if (res.ok) {
+      if (as === 'buffer') return Buffer.from(await res.arrayBuffer());
+      const text = await res.text();
+      try { return JSON.parse(text); } catch { /* biasanya pesan batas permintaan */ }
+    }
+    const tunggu = Number(res.headers.get('retry-after')) * 1000 || coba * 15000;
+    console.log(`  tunggu ${tunggu / 1000} detik (status ${res.status})`);
+    await sleep(tunggu);
   }
-  await sleep(500);
+  throw new Error('masih ditolak setelah 4 kali coba');
+}
+
+const semua = process.argv.includes('--semua');
+await mkdir('public/logo', { recursive: true });
+let hasil = {};
+if (!semua) { try { hasil = JSON.parse(await readFile('public/logo/index.json', 'utf8')); } catch { hasil = {}; } }
+for (const [instansi, judulList] of Object.entries(ARTIKEL)) {
+  if (hasil[instansi]) continue;
+  for (const judul of [].concat(judulList)) {
+    const api = `https://id.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=128&pilicense=any&titles=${encodeURIComponent(judul)}`;
+    try {
+      const page = Object.values((await ambil(api)).query?.pages || {})[0];
+      const thumb = page?.thumbnail?.source;
+      if (!thumb) { console.log(`- ${instansi}: "${judul}" tidak punya gambar utama`); await sleep(2000); continue; }
+      await sleep(2000);
+      const file = `${slug(instansi)}.png`;
+      await writeFile(`public/logo/${file}`, await ambil(thumb, 'buffer'));
+      hasil[instansi] = { file, sumber: `https://id.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`, berkas: page.pageimage };
+      console.log(`+ ${instansi}: ${page.pageimage}`);
+      break;
+    } catch (err) {
+      console.log(`- ${instansi}: ${err.message}`);
+    } finally {
+      await sleep(3000);
+    }
+  }
 }
 await writeFile('public/logo/index.json', JSON.stringify(hasil, null, 1));
-console.log(`${Object.keys(hasil).length} logo tersimpan`);
+console.log(`${Object.keys(hasil).length} dari ${Object.keys(ARTIKEL).length} logo tersedia`);
