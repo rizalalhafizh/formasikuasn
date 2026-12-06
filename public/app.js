@@ -33,6 +33,7 @@ const state = {
   jurSet: null,
   results: [],
   menuProp: 'pulau',
+  peekId: null,
 };
 
 function emptyFilters() {
@@ -258,6 +259,8 @@ function apply({ keepPage = false } = {}) {
   if (!keepPage) state.shown = PAGE;
   renderChrome(f);
   renderChips();
+  renderInstBtn();
+  if (!$('#inst-menu').hidden) renderInstList();
   renderList();
   if (!$('#filter-menu').hidden) renderMenuList();
   syncUrl();
@@ -489,6 +492,7 @@ function renderMenuList() {
 // ---------- kartu ----------
 function renderList() {
   const list = $('#list');
+  state.peekId = null;
   const rows = state.results.slice(0, state.shown);
   if (!rows.length) {
     list.innerHTML = state.view === 'shortlist'
@@ -542,7 +546,7 @@ function cardHtml(x) {
   const pulau = x.pulau !== TIDAK_TAHU ? `<span class="pulau"><i style="--c:${PULAU_COLOR[x.pulau]}"></i>${x.pulau}</span>` : '';
   const scale = 25e6;
   const gajiBar = x.gajiMax ? `<span class="range" aria-hidden="true"><i style="left:${Math.min(100, ((x.gajiMin || 0) / scale) * 100)}%;width:${Math.max(4, Math.min(100, ((x.gajiMax - (x.gajiMin || 0)) / scale) * 100))}%"></i></span>` : '';
-  return `<article class="card ${open ? 'open' : ''}" role="listitem" data-id="${esc(x.id)}">
+  return `<article class="card ${open ? 'open' : ''} ${state.peekId === x.id ? 'peek' : ''}" role="listitem" data-id="${esc(x.id)}">
     <div class="c-head">
       ${avatarHtml(x.instansi)}
       <div class="c-title">
@@ -550,9 +554,9 @@ function cardHtml(x) {
         <div class="c-org"><span class="ichip" style="--h:${instHue(x.instansi)}" title="${esc(x.instansi)}">${esc(instSingkat(x.instansi))}</span><span class="unit">${esc(unit)}</span></div>
       </div>
       <span class="c-chev" aria-hidden="true">${icon('i-chev-down')}</span>
-      <button type="button" class="icon-btn save" data-act="save" aria-pressed="${saved}" aria-label="${saved ? 'Hapus dari simpanan' : 'Simpan formasi'}" title="${saved ? 'Hapus dari simpanan' : 'Simpan formasi'}">${icon(saved ? 'i-bookmark-fill' : 'i-bookmark')}</button>
+      <button type="button" class="save" data-act="save" aria-pressed="${saved}" title="${saved ? 'Klik untuk menghapus dari daftar simpanan' : 'Simpan formasi ini untuk dibandingkan nanti di menu Formasi disimpan'}">${icon(saved ? 'i-bookmark-fill' : 'i-bookmark')}<span class="t">${saved ? 'Tersimpan' : 'Simpan'}</span></button>
     </div>
-    <div class="c-reveal">
+    <div class="c-reveal"><div class="c-reveal-in">
     <div class="c-stats">
       <div class="stat s-lok"><span class="ic g-lokasi">${icon('i-map')}</span><div class="body"><span class="lbl">Lokasi</span><b class="${x.yakin === 'tidak' ? 'muted' : ''}">${esc(x.provinsi)}</b><span class="sub ${x.kabkota ? '' : 'est'}">${lokSub}${pulau ? ` · ${pulau}` : ''}</span></div></div>
       <div class="stat s-keb"><span class="ic g-orang">${icon('i-users')}</span><div class="body"><span class="lbl">Kebutuhan</span><b>${nf.format(x.kebutuhan)} orang</b><span class="sub">${esc(jenisLabel(x.jenis))}</span></div></div>
@@ -561,7 +565,7 @@ function cardHtml(x) {
       <div class="stat s-syarat"><span class="ic g-syarat">${icon('i-doc')}</span><div class="body">${syaratStat(x)}</div></div>
     </div>
     <p class="c-hint">${icon(open ? 'i-x' : 'i-pointer')}${open ? '<span>Klik di sini untuk menutup detail</span>' : '<span><span class="t-mouse">Klik</span><span class="t-touch">Ketuk</span> untuk melihat syarat lengkap, metode seleksi, dan detail formasi</span>'}</p>
-    </div>
+    </div></div>
     ${open ? detailHtml(x) : ''}
   </article>`;
 }
@@ -708,6 +712,87 @@ function moveCombo(d) {
   $('#f-jurusan').setAttribute('aria-activedescendant', `opt-${combo.active}`);
 }
 
+// ---------- hover kartu (perangkat dengan mouse) ----------
+// Info kartu turun saat kursor diarahkan dan mendorong kartu di bawahnya. Bila kartu yang menutup
+// berada di atas kartu baru, scroll dikoreksi supaya kartu di bawah kursor tidak ikut bergeser.
+const peekMQ = window.matchMedia('(hover: hover) and (min-width: 861px)');
+const peek = { timer: 0, pending: undefined, lastScroll: 0 };
+const cardEl = (id) => (id ? $(`.card[data-id="${CSS.escape(id)}"]`) : null);
+
+function setPeek(id) {
+  if (state.peekId === id) return;
+  const old = cardEl(state.peekId);
+  const next = cardEl(id);
+  state.peekId = id;
+  if (old) {
+    const oldAbove = next && (old.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (oldAbove) {
+      const before = next.getBoundingClientRect().top;
+      old.classList.add('snap');
+      old.classList.remove('peek');
+      const after = next.getBoundingClientRect().top;
+      if (Math.abs(after - before) > 0.5) window.scrollBy(0, after - before);
+      requestAnimationFrame(() => requestAnimationFrame(() => old.classList.remove('snap')));
+    } else {
+      old.classList.remove('peek');
+    }
+  }
+  next?.classList.add('peek');
+}
+
+function schedulePeek(id, ms) {
+  if (id === state.peekId) { clearTimeout(peek.timer); peek.pending = undefined; return; }
+  if (id === peek.pending) return;
+  peek.pending = id;
+  clearTimeout(peek.timer);
+  peek.timer = setTimeout(() => { peek.pending = undefined; setPeek(id); }, ms);
+}
+
+// ---------- pilihan instansi di kolom pencarian ----------
+function miniAvatar(instansi) {
+  const logo = state.logos[instansi];
+  const kode = esc(instKode(instansi));
+  if (!logo) return `<span class="mini" style="--h:${instHue(instansi)}"><span>${kode}</span></span>`;
+  return `<span class="mini has-logo" style="--h:${instHue(instansi)}"><img src="logo/${esc(logo.file)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-logo');this.remove()"><span>${kode}</span></span>`;
+}
+
+function renderInstBtn() {
+  const sel = [...state.f.instansi];
+  let inner;
+  if (sel.length === 1) inner = `${miniAvatar(sel[0])}<span class="lbl">${esc(instSingkat(sel[0]))}</span>`;
+  else inner = `<span class="mini all">${icon('i-building')}</span><span class="lbl">${sel.length ? `${sel.length} instansi` : 'Semua instansi'}</span>`;
+  $('#inst-btn').innerHTML = `${inner}${icon('i-chev-down')}`;
+  $('#inst-btn').title = sel.length ? sel.join(', ') : 'Pilih kementerian atau lembaga';
+}
+
+function renderInstList() {
+  const f = curF();
+  const counts = new Map();
+  for (const x of state.items) if (passes(x, f, 'instansi')) counts.set(x.instansi, (counts.get(x.instansi) || 0) + 1);
+  for (const v of state.f.instansi) if (!counts.has(v)) counts.set(v, 0);
+  const q = ($('#inst-search').value || '').trim().toLowerCase();
+  const rows = [...counts.entries()]
+    .filter(([v]) => !q || `${instSingkat(v)} ${v}`.toLowerCase().includes(q))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'id'));
+  $('#inst-list').innerHTML = rows.map(([v, n]) => `<label class="opt ${n || state.f.instansi.has(v) ? '' : 'zero'}"><input type="checkbox" name="instansi" value="${esc(v)}" ${state.f.instansi.has(v) ? 'checked' : ''}><span class="box">${icon('i-check')}</span>${miniAvatar(v)}<span class="lbl"><b>${esc(instSingkat(v))}</b>${instSingkat(v) !== v ? `<small>${esc(v)}</small>` : ''}</span><span class="n">${nf.format(n)}</span></label>`).join('')
+    || '<p class="fm-hint">Instansi tidak ditemukan.</p>';
+}
+
+function openInst() {
+  closeMenu(false);
+  $('#inst-menu').hidden = false;
+  $('#inst-btn').setAttribute('aria-expanded', 'true');
+  $('#inst-search').value = '';
+  renderInstList();
+  $('#inst-search').focus();
+}
+function closeInst(focusBtn = true) {
+  if ($('#inst-menu').hidden) return;
+  $('#inst-menu').hidden = true;
+  $('#inst-btn').setAttribute('aria-expanded', 'false');
+  if (focusBtn) $('#inst-btn').focus();
+}
+
 // ---------- URL ----------
 const SEP = '~';
 const FLAGS = [...SYARAT_FLAGS, ...SELEKSI_FLAGS];
@@ -849,7 +934,8 @@ function bind() {
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); focusSearch(); }
     else if (e.key === '/' && !typing) { e.preventDefault(); focusSearch(); }
     else if (e.key === 'Escape') {
-      if (!$('#filter-menu').hidden) closeMenu();
+      if (!$('#inst-menu').hidden) closeInst();
+      else if (!$('#filter-menu').hidden) closeMenu();
       else if ($('#sidebar').classList.contains('open')) setNav(false);
     }
   });
@@ -923,12 +1009,45 @@ function bind() {
     if (e.key === 'Enter' && e.target.id === 'fm-usia') { e.preventDefault(); closeMenu(); }
   });
 
+  // pilihan instansi
+  $('#inst-btn').addEventListener('click', () => { if ($('#inst-menu').hidden) openInst(); else closeInst(); });
+  $('#inst-search').addEventListener('input', renderInstList);
+  $('#inst-search').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); closeInst(); } });
+  $('#inst-menu').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.name !== 'instansi') return;
+    if (t.checked) state.f.instansi.add(t.value); else state.f.instansi.delete(t.value);
+    state.view = 'hasil';
+    apply();
+  });
+  $('#inst-menu').addEventListener('click', (e) => {
+    const act = e.target.closest('[data-inst]')?.dataset.inst;
+    if (act === 'clear') { state.f.instansi.clear(); apply(); }
+    else if (act === 'done') closeInst();
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (!$('#inst-menu').hidden && !e.target.closest('.inst-anchor')) closeInst(false);
+  });
+
   // daftar
   $('#f-sort').addEventListener('change', (e) => { state.f.sort = e.target.value; apply(); });
   $('#btn-csv').addEventListener('click', exportCsv);
   $('#btn-more').addEventListener('click', () => { state.shown += PAGE; renderList(); renderChrome(curF()); });
 
   const list = $('#list');
+  window.addEventListener('scroll', () => { peek.lastScroll = performance.now(); }, { passive: true });
+  list.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !peekMQ.matches) return;
+    // abaikan gerakan semu saat halaman sedang di-scroll supaya kartu tidak membuka sendiri
+    if (performance.now() - peek.lastScroll < 150) return;
+    const id = e.target.closest('.card')?.dataset.id || null;
+    schedulePeek(id, id ? 90 : 220);
+  });
+  list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') schedulePeek(null, 220); });
+  list.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.card');
+    if (card && peekMQ.matches) { clearTimeout(peek.timer); peek.pending = undefined; setPeek(card.dataset.id); }
+  });
   list.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'reset') return reset();

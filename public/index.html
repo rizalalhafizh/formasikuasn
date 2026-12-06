@@ -106,8 +106,8 @@
 
       <section class="hero">
         <div class="hero-text">
-          <h1>Cari formasi CASN 2026 yang cocok dengan ijazahmu</h1>
-          <p id="hero-sub">Saring berdasarkan jurusan, pulau, provinsi, kabupaten/kota, dan metode seleksi. Syarat dokumen langsung terlihat.</p>
+          <h1>Cari formasi CASN 2026 yang cocok dengan preferensimu</h1>
+          <p id="hero-sub">Mulai dari jurusan di ijazahmu, lalu sesuaikan instansi, pulau, provinsi, kabupaten/kota, dan metode seleksi. Syarat dokumen langsung terlihat.</p>
         </div>
         <form class="search" id="search-form" role="search" autocomplete="off">
           <svg class="search-icon"><use href="#i-search"/></svg>
@@ -121,6 +121,14 @@
           <span class="search-divider" aria-hidden="true"></span>
           <label for="f-q" class="sr">Kata kunci</label>
           <input id="f-q" class="search-q" type="search" placeholder="Jabatan, unit, kota">
+          <div class="inst-anchor">
+            <button type="button" class="inst-btn" id="inst-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="inst-menu"></button>
+            <div class="menu inst-menu" id="inst-menu" role="dialog" aria-label="Pilih instansi" hidden>
+              <div class="fm-head"><svg><use href="#i-search"/></svg><input type="text" id="inst-search" placeholder="Cari kementerian atau lembaga" aria-label="Cari instansi"></div>
+              <div class="inst-list" id="inst-list"></div>
+              <div class="inst-foot"><button type="button" class="link" data-inst="clear">Semua instansi</button><button type="button" class="btn btn-primary" data-inst="done">Selesai</button></div>
+            </div>
+          </div>
         </form>
         <div class="summary" role="group" aria-labelledby="summary-h">
           <p class="summary-h" id="summary-h"><svg><use href="#i-chart"/></svg><span id="summary-title">Ringkasan hasil pencarian</span></p>
