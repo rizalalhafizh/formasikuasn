@@ -11,9 +11,9 @@ const nf = new Intl.NumberFormat('id-ID');
 const readSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch { return new Set(); } };
 const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
 
-const MULTI = ['pulau', 'provinsi', 'kabkota', 'instansi', 'jenis'];
+const MULTI = ['pulau', 'provinsi', 'kabkota', 'instansi', 'jenis', 'bentuk'];
 const SYARAT_FLAGS = ['nostr', 'notoefl', 'lokasipasti'];
-const SELEKSI_FLAGS = ['fullcat', 'nofisik', 'nopsiko', 'nowawancara'];
+const SELEKSI_FLAGS = ['nofisik', 'nopsiko', 'nowawancara', 'nobahasa', 'nopraktik'];
 
 const state = {
   items: [],
@@ -78,6 +78,19 @@ const KAT = {
   dokumen: ['Portofolio', 'i-award'], lain: ['Lainnya', 'i-dots'],
 };
 const KAT_ORDER = Object.keys(KAT);
+
+// Bentuk SKB. SKD selalu memakai CAT BKN; yang berbeda antarinstansi adalah SKB.
+const BENTUK = [
+  ['Full CAT', 'SKB full CAT', 'Seluruh SKB berupa tes CAT di komputer.'],
+  ['CAT dan non-CAT', 'SKB CAT dan non-CAT', 'CAT ditambah tes lain, misalnya wawancara, praktik kerja, psikotes, atau tes fisik.'],
+  ['Non-CAT', 'SKB non-CAT', 'Seluruh SKB tanpa CAT, misalnya psikotes, tes kesehatan, dan kesegaran jasmani.'],
+  ['Belum diumumkan', 'Rincian belum diumumkan', 'Instansi belum merinci bentuk SKB.'],
+];
+function bentukDari(a, kats) {
+  if (!a) return 'Belum diumumkan';
+  if (kats.length === 1 && kats[0] === 'cat') return 'Full CAT';
+  return a.tes.some((t) => t[2] === 'cat') ? 'CAT dan non-CAT' : 'Non-CAT';
+}
 
 // ---------- teks ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -183,6 +196,7 @@ async function load() {
       jobdesc: D.jobdesc[r[F.jobdesc]],
       aturan,
       kats,
+      bentuk: bentukDari(aturan, kats),
       fullcat: !!aturan && kats.length === 1 && kats[0] === 'cat',
       hay: norm(`${jabatan} ${instansi} ${lokasi} ${kabkota}`),
     };
@@ -221,11 +235,8 @@ function passes(x, f, skip) {
     if (f.lokasipasti && x.yakin !== 'ya') return false;
   }
   if (skip !== 'seleksi') {
-    if (f.fullcat && !x.fullcat) return false;
     // Formasi yang metodenya belum diketahui tidak ikut ditampilkan pada filter "tanpa ...".
-    if (f.nofisik && (!x.aturan || x.kats.includes('fisik'))) return false;
-    if (f.nopsiko && (!x.aturan || x.kats.includes('psikotes'))) return false;
-    if (f.nowawancara && (!x.aturan || x.kats.includes('wawancara'))) return false;
+    for (const [k, , , kat] of SELEKSI_OPTS) if (f[k] && (!x.aturan || x.kats.includes(kat))) return false;
   }
   return true;
 }
@@ -255,12 +266,13 @@ function apply({ keepPage = false } = {}) {
 // ---------- sidebar, ringkasan ----------
 function presetOn(key) {
   if (key === 'gaji8') return state.f.gaji === 8e6;
+  if (key === 'fullcat') return state.f.bentuk.size === 1 && state.f.bentuk.has('Full CAT');
   return !!state.f[key];
 }
 
 function renderChrome(f) {
   const shortlist = state.view === 'shortlist';
-  for (const b of $$('.side-item[data-view]')) {
+  for (const b of $$('#sidebar [data-view]')) {
     if (b.dataset.view === state.view) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   }
@@ -270,7 +282,8 @@ function renderChrome(f) {
   for (const x of state.items) if (passes(x, f, 'pulau')) counts.set(x.pulau, (counts.get(x.pulau) || 0) + 1);
   $('#side-pulau').innerHTML = PULAU.map(([p, c]) => `<button type="button" class="side-item" data-pulau="${p}" aria-pressed="${!shortlist && state.f.pulau.has(p)}"><span class="dot" style="--c:${c}"></span><span>${p}</span><span class="side-count">${nf.format(counts.get(p) || 0)}</span></button>`).join('');
   $('#count-saved').textContent = nf.format(state.shortlist.size);
-  $('#crumb-view').textContent = shortlist ? 'Disimpan' : 'Semua formasi';
+  $('#crumb-view').textContent = shortlist ? 'Formasi disimpan' : 'Semua formasi';
+  $('#summary-title').textContent = shortlist ? 'Ringkasan formasi yang kamu simpan' : 'Ringkasan hasil pencarian';
 
   const rs = state.results;
   const keb = rs.reduce((s, x) => s + x.kebutuhan, 0);
@@ -289,6 +302,7 @@ function renderChrome(f) {
   else sub = `Menampilkan ${nf.format(shown)} dari ${nf.format(rs.length)} formasi. Ketik jurusanmu untuk melihat yang menerima ijazahmu.`;
   $('#count-sub').innerHTML = sub;
   $('#btn-filter').hidden = shortlist;
+  $('#filter-hint').hidden = shortlist || activeFilters().length > 0;
 }
 
 // ---------- chip filter ----------
@@ -309,6 +323,7 @@ function activeFilters() {
   multi('kabkota', 'Kab/kota', 'kab/kota', 'i-map');
   multi('instansi', 'Instansi', 'instansi', 'i-building', instSingkat);
   multi('jenis', 'Jenis formasi', 'jenis', 'i-tag', jenisLabel);
+  if (f.bentuk.size) out.push({ prop: 'seleksi', k: 'Bentuk SKB', ic: 'i-monitor', op: f.bentuk.size > 1 ? 'salah satu' : 'adalah', v: summarize(f.bentuk, 'bentuk'), clear: () => f.bentuk.clear() });
   if (f.gaji) out.push({ prop: 'gaji', k: 'Penghasilan', ic: 'i-wallet', op: 'minimal', v: `Rp${juta(f.gaji)} jt`, clear: () => { f.gaji = 0; } });
   if (f.usia) out.push({ prop: 'usia', k: 'Usia saya', ic: 'i-user', v: `${f.usia} tahun`, clear: () => { f.usia = 0; } });
   for (const [k, label] of SYARAT_OPTS) if (f[k]) out.push({ prop: 'syarat', k: label, ic: 'i-doc', clear: () => { f[k] = false; } });
@@ -320,6 +335,9 @@ function renderChips() {
   const box = $('#applied');
   const chips = state.view === 'shortlist' ? [] : activeFilters();
   box._chips = chips;
+  const badge = $('#filter-n');
+  badge.hidden = !chips.length;
+  badge.textContent = chips.length;
   box.innerHTML = chips.map((c, i) => `<span class="chip">
       <button type="button" class="k" data-open="${c.prop}">${icon(c.ic)}${esc(c.k)}</button>
       ${c.op ? `<span class="op">${c.op}</span>` : ''}
@@ -335,7 +353,7 @@ const PROPS = [
   { key: 'provinsi', label: 'Provinsi', icon: 'i-map', type: 'multi' },
   { key: 'kabkota', label: 'Kabupaten/kota', icon: 'i-map', type: 'multi' },
   { key: 'instansi', label: 'Instansi', icon: 'i-building', type: 'multi' },
-  { key: 'seleksi', label: 'Metode seleksi', icon: 'i-clipboard', type: 'flags' },
+  { key: 'seleksi', label: 'Metode seleksi', icon: 'i-clipboard', type: 'seleksi' },
   { key: 'syarat', label: 'Syarat', icon: 'i-doc', type: 'flags' },
   { key: 'gaji', label: 'Penghasilan', icon: 'i-wallet', type: 'gaji' },
   { key: 'usia', label: 'Usia saya', icon: 'i-user', type: 'usia' },
@@ -343,11 +361,18 @@ const PROPS = [
 ];
 const GAJI_OPTS = [[0, 'Semua'], [5e6, 'Minimal Rp5 jt'], [8e6, 'Minimal Rp8 jt'], [10e6, 'Minimal Rp10 jt'], [15e6, 'Minimal Rp15 jt']];
 const SYARAT_OPTS = [['nostr', 'Tanpa STR', 'Sembunyikan formasi yang mewajibkan STR (tenaga kesehatan).'], ['notoefl', 'Tanpa TOEFL/IELTS', 'Sembunyikan formasi yang mewajibkan sertifikat bahasa Inggris.'], ['lokasipasti', 'Lokasi pasti', 'Hanya formasi yang provinsinya terbaca jelas dari nama unit kerja.']];
-const SELEKSI_OPTS = [['fullcat', 'SKB full CAT', 'SKB hanya tes CAT di komputer, tanpa tes tambahan.'], ['nofisik', 'Tanpa tes fisik', 'Tidak ada tes kesamaptaan atau kesegaran jasmani.'], ['nopsiko', 'Tanpa psikotes', 'Tidak ada psikotes atau tes kepribadian terpisah.'], ['nowawancara', 'Tanpa wawancara', 'Tidak ada tahap wawancara.']];
+const SELEKSI_OPTS = [
+  ['nofisik', 'Tanpa tes fisik', 'Tidak ada tes kesamaptaan atau kesegaran jasmani.', 'fisik'],
+  ['nopsiko', 'Tanpa psikotes', 'Tidak ada psikotes atau tes kepribadian terpisah.', 'psikotes'],
+  ['nowawancara', 'Tanpa wawancara', 'Tidak ada tahap wawancara.', 'wawancara'],
+  ['nobahasa', 'Tanpa tes bahasa asing', 'Tidak ada tes bahasa Inggris atau bahasa asing lain.', 'bahasa'],
+  ['nopraktik', 'Tanpa praktik kerja', 'Tidak ada tes praktik, misalnya praktik mengajar.', 'praktik'],
+];
 const FLAG_OPTS = { syarat: SYARAT_OPTS, seleksi: SELEKSI_OPTS };
 
 function propCount(key) {
   const f = state.f;
+  if (key === 'seleksi') return f.bentuk.size + SELEKSI_OPTS.reduce((s, [k]) => s + f[k], 0);
   if (f[key] instanceof Set) return f[key].size;
   if (FLAG_OPTS[key]) return FLAG_OPTS[key].reduce((s, [k]) => s + f[k], 0);
   return f[key] ? 1 : 0;
@@ -442,12 +467,22 @@ function renderMenuList() {
       const n = state.items.reduce((s, x) => s + (passes(x, f, 'gaji') && (!v || (x.gajiMax || 0) >= v)), 0);
       return opt('radio', 'gaji', v, f.gaji === v, label, n);
     }).join('') + '<p class="fm-hint">Memakai batas atas rentang penghasilan versi instansi.</p>';
+  } else if (p.type === 'seleksi') {
+    const counts = new Map();
+    for (const x of state.items) if (passes(x, f, 'bentuk')) counts.set(x.bentuk, (counts.get(x.bentuk) || 0) + 1);
+    const flagN = (k) => { const g = { ...f, [k]: true }; return state.items.reduce((s, x) => s + passes(x, g), 0); };
+    list.innerHTML = '<p class="fm-hint">SKD semua formasi memakai CAT BKN. Yang berbeda antarinstansi adalah bentuk SKB.</p>'
+      + '<p class="fm-group">Bentuk SKB</p>'
+      + BENTUK.map(([v, label, hint]) => opt('checkbox', 'bentuk', v, f.bentuk.has(v), label, counts.get(v) || 0, hint)).join('')
+      + '<p class="fm-group">Tanpa tahap tertentu</p>'
+      + SELEKSI_OPTS.map(([k, label, hint]) => opt('checkbox', k, '1', f[k], label, flagN(k), hint)).join('')
+      + '<p class="fm-hint">Filter "tanpa" tidak menyertakan formasi yang rincian SKB-nya belum diumumkan.</p>';
   } else if (p.type === 'flags') {
     list.innerHTML = FLAG_OPTS[p.key].map(([k, label, hint]) => {
       const g = { ...f, [k]: true };
       const n = state.items.reduce((s, x) => s + passes(x, g), 0);
       return opt('checkbox', k, '1', f[k], label, n, hint);
-    }).join('') + (p.key === 'seleksi' ? '<p class="fm-hint">Formasi dari instansi yang rincian SKB-nya belum diumumkan tidak ikut dihitung.</p>' : '');
+    }).join('');
   } else list.innerHTML = '';
 }
 
@@ -514,14 +549,18 @@ function cardHtml(x) {
         <button type="button" class="c-jab" aria-expanded="${open}" aria-controls="d-${esc(x.id)}">${esc(x.jabatan)}</button>${tags.length ? `<span class="c-tags">${tags.join('')}</span>` : ''}
         <div class="c-org"><span class="ichip" style="--h:${instHue(x.instansi)}" title="${esc(x.instansi)}">${esc(instSingkat(x.instansi))}</span><span class="unit">${esc(unit)}</span></div>
       </div>
+      <span class="c-chev" aria-hidden="true">${icon('i-chev-down')}</span>
       <button type="button" class="icon-btn save" data-act="save" aria-pressed="${saved}" aria-label="${saved ? 'Hapus dari simpanan' : 'Simpan formasi'}" title="${saved ? 'Hapus dari simpanan' : 'Simpan formasi'}">${icon(saved ? 'i-bookmark-fill' : 'i-bookmark')}</button>
     </div>
+    <div class="c-reveal">
     <div class="c-stats">
       <div class="stat s-lok"><span class="ic g-lokasi">${icon('i-map')}</span><div class="body"><span class="lbl">Lokasi</span><b class="${x.yakin === 'tidak' ? 'muted' : ''}">${esc(x.provinsi)}</b><span class="sub ${x.kabkota ? '' : 'est'}">${lokSub}${pulau ? ` · ${pulau}` : ''}</span></div></div>
       <div class="stat s-keb"><span class="ic g-orang">${icon('i-users')}</span><div class="body"><span class="lbl">Kebutuhan</span><b>${nf.format(x.kebutuhan)} orang</b><span class="sub">${esc(jenisLabel(x.jenis))}</span></div></div>
       <div class="stat s-gaji"><span class="ic g-uang">${icon('i-wallet')}</span><div class="body"><span class="lbl">Penghasilan/bln</span><b>${x.gajiMax ? `Rp${juta(x.gajiMin) ?? '?'}–${juta(x.gajiMax)} jt` : '<span class="muted">Tidak dicantumkan</span>'}</b>${gajiBar}</div></div>
       <div class="stat s-sel"><span class="ic g-seleksi">${icon('i-clipboard')}</span><div class="body"><span class="lbl">Metode seleksi</span>${katChips(x)}</div></div>
       <div class="stat s-syarat"><span class="ic g-syarat">${icon('i-doc')}</span><div class="body">${syaratStat(x)}</div></div>
+    </div>
+    <p class="c-hint">${icon(open ? 'i-x' : 'i-pointer')}${open ? '<span>Klik di sini untuk menutup detail</span>' : '<span><span class="t-mouse">Klik</span><span class="t-touch">Ketuk</span> untuk melihat syarat lengkap, metode seleksi, dan detail formasi</span>'}</p>
     </div>
     ${open ? detailHtml(x) : ''}
   </article>`;
@@ -541,7 +580,7 @@ function seleksiHtml(x) {
   const bar = a.tes.map(([nama, w, k]) => `<i style="--kc:var(--k-${k});width:${(w / total) * 100}%" title="${esc(nama)}: ${w}%"></i>`).join('');
   const legend = a.tes.map(([nama, w, k]) => `<li><span class="sw" style="--kc:var(--k-${k})"></span>${esc(nama)}<span class="pct">${w}%</span></li>`).join('');
   const chip = ([nama, k]) => `<span class="kat" style="--kc:var(--k-${k})">${icon(KAT[k][1])}${esc(nama)}</span>`;
-  return `<p class="sel-rule">SKD memakai CAT BKN. Komposisi nilai SKB:</p>
+  return `<p class="sel-rule">SKD memakai CAT BKN. Bentuk SKB: <b>${esc(x.bentuk)}</b>. Komposisi nilai SKB:</p>
     <div class="sel-bar" role="img" aria-label="Komposisi nilai SKB">${bar}</div>
     <ul class="sel-legend">${legend}</ul>
     ${a.gugur?.length ? `<div class="sel-sub">Menggugurkan bila tidak lulus: ${a.gugur.map(chip).join('')}</div>` : ''}
@@ -698,6 +737,7 @@ function readUrl() {
   f.gaji = Number(p.get('gaji')) || 0;
   f.usia = Number(p.get('usia')) || 0;
   for (const k of FLAGS) f[k] = p.get(k) === '1';
+  if (p.get('fullcat') === '1') f.bentuk.add('Full CAT');
   if (SORTS[p.get('urut')]) f.sort = p.get('urut');
   state.f = f;
   if (p.get('buka')) state.open.add(p.get('buka'));
@@ -714,11 +754,11 @@ function writeControls() {
 // ---------- CSV, toast, tema ----------
 function exportCsv() {
   if (!state.results.length) return toast('Tidak ada formasi untuk diunduh.');
-  const head = ['Instansi', 'Jabatan', 'Jenis formasi', 'Unit kerja', 'Pulau', 'Provinsi', 'Kabupaten/kota', 'Kebutuhan', 'Penghasilan min', 'Penghasilan max', 'Usia min', 'Usia max', 'Butuh STR', 'Komposisi SKB', 'Syarat wajib', 'Jurusan', 'ID formasi'];
+  const head = ['Instansi', 'Jabatan', 'Jenis formasi', 'Unit kerja', 'Pulau', 'Provinsi', 'Kabupaten/kota', 'Kebutuhan', 'Penghasilan min', 'Penghasilan max', 'Usia min', 'Usia max', 'Butuh STR', 'Bentuk SKB', 'Komposisi SKB', 'Syarat wajib', 'Jurusan', 'ID formasi'];
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = state.results.map((x) => [x.instansi, x.jabatan, jenisLabel(x.jenis), x.lokasi, x.pulau,
     x.provinsi + (x.yakin === 'tebakan' ? ' (perkiraan)' : ''), x.kabkota, x.kebutuhan, x.gajiMin, x.gajiMax, x.usiaMin, x.usiaMax,
-    x.str ? 'Ya' : 'Tidak', x.aturan ? x.aturan.tes.map(([n, w]) => `${n} ${w}%`).join(' ; ') : 'Belum diumumkan',
+    x.str ? 'Ya' : 'Tidak', x.bentuk, x.aturan ? x.aturan.tes.map(([n, w]) => `${n} ${w}%`).join(' ; ') : 'Belum diumumkan',
     x.syarat.filter((s) => s.wajib).map((s) => s.nama).join(' ; '),
     x.jur.map((i) => jurCase(state.jurusan[i])).join(' ; '), x.id].map(cell).join(','));
   const blob = new Blob(['﻿' + [head.map(cell).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -828,6 +868,7 @@ function bind() {
       const key = p.dataset.preset;
       const on = state.view === 'hasil' && presetOn(key);
       if (key === 'gaji8') f.gaji = on ? 0 : 8e6;
+      else if (key === 'fullcat') { f.bentuk.clear(); if (!on) f.bentuk.add('Full CAT'); }
       else f[key] = !on;
     } else return;
     state.view = 'hasil';
@@ -904,9 +945,9 @@ function bind() {
     }
     if (act === 'jur') { state.open.add(`${id}:jur`); return rerenderCard(id); }
     if (e.target.closest('.detail, a')) return;
-    if (!e.target.closest('.c-head, .c-stats')) return;
+    if (!e.target.closest('.c-head, .c-reveal')) return;
     if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
-    rerenderCard(id, '.c-jab');
+    rerenderCard(id, e.detail === 0 ? '.c-jab' : null);
     syncUrl();
   });
   list.addEventListener('change', (e) => {
