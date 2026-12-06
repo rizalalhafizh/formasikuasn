@@ -71,6 +71,37 @@ function buildKeywords() {
 // Daftar [kata kunci, provinsi] diurutkan dari yang paling panjang.
 const KEYWORDS = buildKeywords();
 
+// Nama kabupaten/kota untuk tiap kata kunci. "kab bogor" -> "Kab. Bogor". Nama tanpa awalan
+// yang dipakai kabupaten dan kota sekaligus (Bogor, Malang, Serang) diberi label gabungan.
+const NAMA_KHUSUS = { 'toli toli': 'Toli-Toli', 'bau bau': 'Baubau', 'pangkajene kepulauan': 'Pangkajene dan Kepulauan', 'tidore kepulauan': 'Tidore Kepulauan' };
+const judul = (base) => NAMA_KHUSUS[base] || base.replace(/(^| )([a-z])/g, (m, a, b) => a + b.toUpperCase());
+const KABKOTA = (() => {
+  const m = new Map();
+  const jenis = new Map();
+  for (const [base, kind, prov] of WILAYAH) {
+    const k = `${base}|${prov}`;
+    jenis.set(k, (jenis.get(k) || new Set()).add(kind));
+  }
+  for (const [base, kind, prov, ambigu] of WILAYAH) {
+    const label = `${kind === 'kota' ? 'Kota' : 'Kab.'} ${judul(base)}`;
+    for (const p of kind === 'kota' ? ['kota'] : ['kabupaten', 'kab']) m.set(`${p} ${base}`, label);
+    if (ambigu) continue;
+    const bare = jenis.get(`${base}|${prov}`).size > 1 ? `${judul(base)} (kab./kota)` : label;
+    m.set(base, bare);
+    if (base.includes(' ')) m.set(base.replace(/ /g, ''), bare);
+  }
+  // Nama tempat yang bukan nama kabupaten/kota tapi jelas letaknya.
+  const alias = {
+    solo: 'Kota Surakarta', purwokerto: 'Kab. Banyumas', sampit: 'Kab. Kotawaringin Timur', timika: 'Kab. Mimika',
+    wamena: 'Kab. Jayawijaya', 'labuan bajo': 'Kab. Manggarai Barat', meulaboh: 'Kab. Aceh Barat', takengon: 'Kab. Aceh Tengah',
+    serpong: 'Kota Tangerang Selatan', lembang: 'Kab. Bandung Barat', jatinangor: 'Kab. Sumedang', ciawi: 'Kab. Bogor',
+    cinagara: 'Kab. Bogor', martapura: 'Kab. Banjar', 'pematang siantar': 'Kota Pematangsiantar', 'tanjung pinang': 'Kota Tanjungpinang',
+    'pangkal pinang': 'Kota Pangkalpinang', palangkaraya: 'Kota Palangka Raya', jogjakarta: 'Kota Yogyakarta',
+  };
+  for (const [k, v] of Object.entries(alias)) if (!m.has(k)) m.set(k, v);
+  return m;
+})();
+
 // Unit yang biasanya berkantor di kantor pusat (Jakarta) kalau tidak ada nama daerah.
 const KANTOR_PUSAT = /\b(sekretariat jenderal|direktorat jenderal|direktorat|biro|inspektorat|pusat|deputi|sekretariat utama|kantor pusat)\b/;
 
@@ -91,7 +122,7 @@ function provinsiDisebut(text) {
     for (let i = text.indexOf(kw); i >= 0; i = text.indexOf(kw, i + 1)) {
       if (!isWordAt(text, i, kw)) continue;
       const end = i + kw.length;
-      if (!hits.some((h) => h.start <= i && end <= h.end)) hits.push({ start: i, end, prov, t: tingkat(kw) });
+      if (!hits.some((h) => h.start <= i && end <= h.end)) hits.push({ start: i, end, prov, t: tingkat(kw), kab: KABKOTA.get(kw) || '' });
     }
   }
   if (!hits.length) return null;
@@ -101,27 +132,31 @@ function provinsiDisebut(text) {
   // Dua provinsi dengan sebutan sama kuat ("Wilayah Maluku dan Papua"): jangan ditebak.
   // Kalau salah satunya jauh lebih panjang ("Polda Papua Barat Daya" vs "Karo"), pakai yang panjang.
   if (lain && (best[0].end - best[0].start) - (lain.end - lain.start) < 4) return 'ambigu';
-  return best[0].prov;
+  const prov = best[0].prov;
+  // Kabupaten/kota: sebutan paling kuat di provinsi yang sama ("BPS Provinsi Jawa Barat" tidak punya).
+  const kab = hits.filter((h) => h.prov === prov && h.kab).sort((a, b) => a.t - b.t || (b.end - b.start) - (a.end - a.start))[0];
+  return { prov, kab: kab?.kab || '' };
 }
 
 /**
  * @param {string} lokasi teks lokasi_formasi, mis. "Instansi | Unit | Subunit"
- * @returns {{provinsi: string, yakin: 'ya'|'tebakan'|'tidak'}}
+ * @returns {{provinsi: string, yakin: 'ya'|'tebakan'|'tidak', kabkota: string}}
  */
 export function tebakProvinsi(lokasi) {
   const parts = normTeks(lokasi).split('|').map((s) => s.trim());
+  const tidakTahu = { provinsi: 'Belum diketahui', yakin: 'tidak', kabkota: '' };
   // Formasi regional mencakup beberapa provinsi sekaligus; jangan ditebak.
-  if (parts.some((p) => /\bregional\b/.test(p))) return { provinsi: 'Belum diketahui', yakin: 'tidak' };
+  if (parts.some((p) => /\bregional\b/.test(p))) return tidakTahu;
   // Bagian pertama biasanya nama instansi; cek dari unit paling spesifik ke umum.
   for (const part of parts.slice(1).reverse().concat(parts[0])) {
     // "Polres Metro Depok Polda Metro Jaya": "Metro" di sini bukan Kota Metro (Lampung).
     const teks = part === 'polda metro jaya' ? part : part.replace(/ ?polda metro jaya/g, '').replace(/\bpolres metro\b/g, 'polres');
     const found = provinsiDisebut(teks);
-    if (found === 'ambigu') return { provinsi: 'Belum diketahui', yakin: 'tidak' };
-    if (found) return { provinsi: found, yakin: 'ya' };
+    if (found === 'ambigu') return tidakTahu;
+    if (found) return { provinsi: found.prov, yakin: 'ya', kabkota: found.kab };
   }
   const text = parts.join(' | ');
-  if (/regional|wilayah\s+[ivxlc]+\b/.test(text)) return { provinsi: 'Belum diketahui', yakin: 'tidak' };
-  if (KANTOR_PUSAT.test(text)) return { provinsi: 'DKI Jakarta', yakin: 'tebakan' };
-  return { provinsi: 'Belum diketahui', yakin: 'tidak' };
+  if (/regional|wilayah\s+[ivxlc]+\b/.test(text)) return tidakTahu;
+  if (KANTOR_PUSAT.test(text)) return { provinsi: 'DKI Jakarta', yakin: 'tebakan', kabkota: '' };
+  return tidakTahu;
 }

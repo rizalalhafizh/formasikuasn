@@ -1,0 +1,183 @@
+{
+  "catatan": "Metode seleksi per instansi untuk Seleksi CASN 2026. Diisi manual dari pengumuman pengadaan CPNS tiap instansi. status 'resmi' berarti dokumen resminya sudah dibaca langsung; 'ringkasan' berarti diambil dari rangkuman yang mengutip nomor pengumuman resmi dan perlu dicek ulang; 'belum' berarti rinciannya belum ditemukan. Bobot SKB dalam persen dari nilai SKB. Nilai akhir umumnya SKD 40% dan SKB 60%. 'gugur' berarti tes yang menggugurkan.",
+  "diperbarui": "2026-12-06",
+  "kategori": {
+    "cat": "SKB CAT",
+    "fisik": "Tes fisik/kesamaptaan",
+    "psikotes": "Psikotes",
+    "wawancara": "Wawancara",
+    "praktik": "Praktik",
+    "bahasa": "Tes bahasa",
+    "kesehatan": "Tes kesehatan",
+    "akademik": "Tes akademik/esai",
+    "dokumen": "Portofolio/sertifikat",
+    "lain": "Tes lain"
+  },
+  "instansi": {
+    "Kementerian Kesehatan": {
+      "singkat": "Kemenkes",
+      "aturan": [
+        { "untuk": "Tenaga medis (dokter, dokter gigi, dokter spesialis)", "jabatan": "^dokter", "tes": [["CAT BKN", 65, "cat"], ["Portofolio", 25, "dokumen"], ["Wawancara", 10, "wawancara"]] },
+        { "untuk": "Tenaga kesehatan dan jabatan lain", "tes": [["CAT BKN", 100, "cat"]] }
+      ],
+      "catatan": "Portofolio dan wawancara tenaga medis tidak menggugurkan; mekanismenya diumumkan kemudian.",
+      "sumber": { "nomor": "KP.01.02/A/19423/2026", "url": "https://casn.kemkes.go.id/documents26/cpns/Pengumuman_Pengadaan_CPNS_2026.pdf", "status": "resmi" }
+    },
+    "Kementerian Kehutanan": {
+      "singkat": "Kemenhut",
+      "aturan": [
+        { "untuk": "Polisi Kehutanan Ahli Pertama", "jabatan": "polisi kehutanan ahli", "tes": [["CAT BKN", 60, "cat"], ["Kesamaptaan", 30, "fisik"], ["Nilai sertifikat", 10, "dokumen"]], "gugur": [["Tes kesehatan", "kesehatan"]] },
+        { "untuk": "Polisi Kehutanan Terampil dan Pemula", "jabatan": "polisi kehutanan", "tes": [["CAT BKN", 50, "cat"], ["Kesamaptaan", 40, "fisik"], ["Nilai sertifikat", 10, "dokumen"]], "gugur": [["Tes kesehatan", "kesehatan"]] },
+        { "untuk": "Manggala Agni", "jabatan": "manggala agni", "tes": [["CAT BKN", 50, "cat"], ["Kesamaptaan", 40, "fisik"], ["Nilai sertifikat", 10, "dokumen"]], "gugur": [["Tes kesehatan (MS/TMS)", "kesehatan"]] },
+        { "untuk": "Pengendali Ekosistem Hutan", "jabatan": "pengendali ekosistem", "tes": [["CAT BKN", 90, "cat"], ["Nilai sertifikat", 10, "dokumen"]] },
+        { "untuk": "Jabatan lain", "tes": [["CAT BKN", 100, "cat"]] }
+      ],
+      "sumber": { "nomor": "PG.2/MENHUT-SETJEN/ROSDM/PEG.02/11/2026", "status": "ringkasan" }
+    },
+    "Kementerian Agama": {
+      "singkat": "Kemenag",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Praktik dan sikap moderasi beragama", 40, "praktik"], ["Wawancara moderasi beragama", 10, "wawancara"]] }
+      ],
+      "sumber": { "nomor": "1/SJ/KP.00.1/Peng/11/2026", "status": "ringkasan" }
+    },
+    "Kementerian Sosial": {
+      "singkat": "Kemensos",
+      "aturan": [],
+      "catatan": "Rincian SKB untuk CPNS Sekolah Rakyat belum kami temukan. Cek pengumuman resmi Kemensos.",
+      "sumber": { "status": "belum" }
+    },
+    "Kementerian Pendidikan Dasar dan Menengah": {
+      "singkat": "Kemendikdasmen",
+      "aturan": [
+        { "untuk": "Guru", "jabatan": "^guru", "tes": [["CAT BKN", 50, "cat"], ["Praktik mengajar", 35, "praktik"], ["Bahasa Inggris", 15, "bahasa"]] },
+        { "untuk": "Jabatan non-guru", "tes": [["CAT BKN", 100, "cat"]] }
+      ],
+      "catatan": "Praktik mengajar dan tes bahasa Inggris tidak menggugurkan berdasarkan nilai, tetapi peserta yang tidak hadir di salah satu subtes gugur.",
+      "sumber": { "nomor": "26289/B/MDM.A/KP.01.01/2026", "status": "ringkasan" }
+    },
+    "Kementerian Pertanian": {
+      "singkat": "Kementan",
+      "aturan": [],
+      "catatan": "Pengumuman hanya menyebut bobot SKB 60% tanpa rincian bentuk tes.",
+      "sumber": { "nomor": "B-3728/KP.110/A2/11/2026", "status": "belum" }
+    },
+    "Kepolisian Negara": {
+      "singkat": "Polri",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 70, "cat"], ["Psikologi Polri", 30, "psikotes"]], "gugur": [["Pemeriksaan kesehatan", "kesehatan"], ["Penelusuran mental kepribadian", "psikotes"]] }
+      ],
+      "sumber": { "nomor": "PENG/33/XI/KEP./2026", "status": "ringkasan" }
+    },
+    "Kementerian Kelautan dan Perikanan": {
+      "singkat": "KKP",
+      "aturan": [
+        { "untuk": "Awak kapal", "jabatan": "kapal", "tes": [["CAT BKN", 50, "cat"], ["Potensi dan kepribadian", 20, "psikotes"], ["Fisik dan kesamaptaan", 30, "fisik"]] },
+        { "untuk": "Lulusan S-2, S-1, D-IV", "jenjang": "S-1|S-2|Diploma IV|Profesi", "tes": [["CAT BKN", 50, "cat"], ["Potensi dan kepribadian", 10, "psikotes"], ["Situational judgement test", 20, "lain"], ["Tes IQ", 20, "akademik"]] },
+        { "untuk": "Lulusan D-III, SMA/SMK", "tes": [["CAT BKN", 50, "cat"], ["Potensi dan kepribadian", 20, "psikotes"], ["Situational judgement test", 30, "lain"]] }
+      ],
+      "sumber": { "nomor": "B.1389/SJ/KP.310/XI/2026", "status": "ringkasan" }
+    },
+    "Badan Gizi Nasional": {
+      "singkat": "BGN",
+      "aturan": [{ "untuk": "Semua jabatan", "tes": [["CAT BKN", 100, "cat"]] }],
+      "sumber": { "nomor": "001/PANSELNAS.BGN/XI/2026", "status": "ringkasan" }
+    },
+    "Kementerian Koperasi": {
+      "singkat": "Kemenkop",
+      "aturan": [{ "untuk": "Semua jabatan", "tes": [["CAT BKN", 100, "cat"]] }],
+      "sumber": { "nomor": "12/Pum/SM.KOP/2026", "status": "ringkasan" }
+    },
+    "Kementerian Imigrasi dan Pemasyarakatan": {
+      "singkat": "Kemenimipas",
+      "aturan": [
+        { "untuk": "Pemeriksa Keimigrasian dan Pengaman Pemasyarakatan Pemula", "jabatan": "pemeriksa keimigrasian pemula|pengaman pemasyarakatan pemula", "tes": [["CAT BKN", 50, "cat"], ["Kesamaptaan", 30, "fisik"], ["Tes kesehatan", 10, "kesehatan"], ["Wawancara", 10, "wawancara"]], "gugur": [["Kesamaptaan", "fisik"], ["Tes kesehatan", "kesehatan"]] },
+        { "untuk": "Pranata Komputer dan Widyaiswara", "jabatan": "pranata komputer|widyaiswara", "tes": [["CAT BKN", 50, "cat"], ["Praktik kerja", 30, "praktik"], ["Tes kesehatan", 15, "kesehatan"], ["Wawancara", 5, "wawancara"]], "gugur": [["Tes kesehatan", "kesehatan"]] },
+        { "untuk": "Jabatan lain", "tes": [["CAT BKN", 70, "cat"], ["Tes kesehatan", 20, "kesehatan"], ["Wawancara", 10, "wawancara"]], "gugur": [["Tes kesehatan", "kesehatan"]] }
+      ],
+      "sumber": { "nomor": "SDM/SA.02.01/19/2026", "status": "ringkasan" }
+    },
+    "Badan Intelijen Negara": {
+      "singkat": "BIN",
+      "aturan": [
+        { "untuk": "Semua jabatan (SKB non-CAT, terpusat di Jakarta)", "tes": [["Tes psikologi", 70, "psikotes"], ["Kesehatan fisik dan jiwa", 25, "kesehatan"], ["Kesegaran jasmani", 5, "fisik"]], "gugur": [["Tes psikologi", "psikotes"], ["Kesehatan fisik dan jiwa", "kesehatan"], ["Kesegaran jasmani", "fisik"]], "tambahan": [["Mental ideologi", "lain"], ["Bakat minat", "psikotes"]] }
+      ],
+      "sumber": { "nomor": "PENG-01/PANSEL CPNS/XI/2026", "status": "ringkasan" }
+    },
+    "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional": {
+      "singkat": "Kemendukbangga",
+      "aturan": [{ "untuk": "Semua jabatan", "tes": [["CAT BKN", 100, "cat"]] }],
+      "sumber": { "nomor": "7608/KP.02.02/B4/2026", "status": "ringkasan" }
+    },
+    "Kementerian Keuangan": {
+      "singkat": "Kemenkeu",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Psikotes", 30, "psikotes"], ["TKK", 20, "lain"]], "gugur": [["Psikotes", "psikotes"], ["TKK", "lain"]] }
+      ],
+      "catatan": "Materi TKK dijelaskan di pengumuman resmi Kemenkeu.",
+      "sumber": { "nomor": "PENG-1/PANREK/2026", "status": "ringkasan" }
+    },
+    "Badan Pusat Statistik": {
+      "singkat": "BPS",
+      "aturan": [{ "untuk": "Semua jabatan", "tes": [["CAT BKN", 100, "cat"]] }],
+      "sumber": { "nomor": "B-2/02000/KP.100/2026", "status": "ringkasan" }
+    },
+    "Kementerian Hukum": {
+      "singkat": "Kemenkum",
+      "aturan": [{ "untuk": "Semua jabatan", "tes": [["CAT BKN", 100, "cat"]] }],
+      "sumber": { "nomor": "SEK.2-KP.02.01-326", "status": "ringkasan" }
+    },
+    "Badan Pemeriksa Keuangan": {
+      "singkat": "BPK",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Psikologi lanjutan", 25, "psikotes"], ["Psikiatri", 15, "psikotes"], ["Wawancara", 10, "wawancara"]], "gugur": [["Psikologi lanjutan", "psikotes"], ["Psikiatri", "psikotes"]] }
+      ],
+      "sumber": { "nomor": "01/B/S.Peng/SETJEN/KPG.02.01/11/2026", "status": "ringkasan" }
+    },
+    "Kejaksaan Republik Indonesia": {
+      "singkat": "Kejaksaan",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Praktik kerja", 40, "praktik"], ["Wawancara", 10, "wawancara"]], "gugur": [["Tes kesehatan", "kesehatan"]] }
+      ],
+      "sumber": { "nomor": "PENG-1/C/Cp.2/11/2026", "status": "ringkasan" }
+    },
+    "Badan Pengawasan Keuangan dan Pembangunan": {
+      "singkat": "BPKP",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Psikotes", 40, "psikotes"], ["Wawancara", 10, "wawancara"]] }
+      ],
+      "sumber": { "nomor": "KP.00.01/PENG-2/SU/02/2026", "status": "ringkasan" }
+    },
+    "Kementerian Luar Negeri": {
+      "singkat": "Kemlu",
+      "aturan": [
+        { "untuk": "Diplomat, Penata Kanselerai, Pranata Informasi Diplomatik", "jabatan": "diplomat|kanselerai", "tes": [["CAT BKN", 50, "cat"], ["Bahasa asing", 40, "bahasa"], ["Esai dan wawancara", 10, "wawancara"]], "gugur": [["Kesehatan fisik dan psikis", "kesehatan"]] },
+        { "untuk": "Jabatan lain", "tes": [["CAT BKN", 50, "cat"], ["Tes esai", 40, "akademik"], ["Wawancara substansi", 10, "wawancara"]], "gugur": [["Kesehatan fisik dan psikis", "kesehatan"]] }
+      ],
+      "sumber": { "nomor": "PENGUMUMAN/00006/KP/11/2026/03", "status": "ringkasan" }
+    },
+    "Mahkamah Agung RI": {
+      "singkat": "MA",
+      "aturan": [
+        { "untuk": "Analis Perkara Peradilan", "jabatan": "analis perkara|hakim", "tes": [["CAT BKN", 50, "cat"], ["Tes potensi akademik", 25, "akademik"], ["Psikotes", 15, "psikotes"], ["Wawancara", 10, "wawancara"]] },
+        { "untuk": "Pengadministrasi Perkantoran dan Petugas Pengamanan Persidangan", "jabatan": "pengadministrasi perkantoran|pengamanan persidangan", "tes": [["CAT BKN", 50, "cat"], ["Kesamaptaan", 30, "fisik"], ["Psikotes", 10, "psikotes"], ["Wawancara", 10, "wawancara"]], "gugur": [["Kesamaptaan", "fisik"]] },
+        { "untuk": "Jabatan lain", "tes": [["CAT BKN", 50, "cat"], ["Tes potensi akademik", 40, "akademik"], ["Wawancara", 10, "wawancara"]] }
+      ],
+      "sumber": { "nomor": "34/SEK/PENG.KP1.1.2/XI/2026", "url": "https://rekrutmen.mahkamahagung.go.id/cpns2026", "status": "ringkasan" }
+    },
+    "Kementerian Hak Asasi Manusia": {
+      "singkat": "Kemenham",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Praktik kerja", 40, "praktik"], ["Wawancara", 10, "wawancara"]] }
+      ],
+      "sumber": { "nomor": "SEK-1143.KP.02.01 TAHUN 2026", "status": "ringkasan" }
+    },
+    "Badan Siber dan Sandi Negara": {
+      "singkat": "BSSN",
+      "aturan": [
+        { "untuk": "Semua jabatan", "tes": [["CAT BKN", 50, "cat"], ["Seleksi potensi", 50, "psikotes"]], "gugur": [["Tes kesehatan", "kesehatan"], ["Penelitian personel", "lain"]] }
+      ],
+      "sumber": { "nomor": "PENG.102/BSSN/SU/KP.02.01/11/2026", "status": "ringkasan" }
+    }
+  }
+}

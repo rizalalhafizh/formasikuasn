@@ -4,18 +4,22 @@ Pencari formasi CASN yang lebih mudah: masukkan jurusan, lihat semua formasi yan
 
 > **Bukan situs resmi BKN.** Data diambil dari endpoint publik yang dipakai halaman Formasi [sscasn.bkn.go.id](https://sscasn.bkn.go.id/), lalu diolah ulang. Pendaftaran hanya di portal resmi. Situs ini tidak pernah meminta NIK, password, atau biaya.
 
-## Fitur MVP
+## Fitur
 
 - Cari berdasarkan jurusan (toleran penulisan, mis. "s1 teknologi pendidikan").
-- Filter provinsi, instansi, jenis formasi, penghasilan minimal, usia, tanpa STR, tanpa TOEFL/IELTS, lewat menu filter dua panel dengan jumlah formasi per opsi. Filter aktif tampil sebagai chip yang bisa diubah atau dihapus.
-- Pintasan di sidebar: Pulau Jawa, Tanpa TOEFL/IELTS, Tanpa STR, Penghasilan minimal Rp8 jt.
-- Persyaratan dokumen tiap formasi tampil langsung saat baris dibuka, lengkap dengan checklist dokumen siap. Centang tersimpan di browser dan ikut berlaku di formasi lain yang meminta dokumen sama.
-- Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`) memakai daftar resmi 514 kabupaten/kota (`scripts/wilayah.json`, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT) plus kata kunci tambahan seperti nama taman nasional. Hasilnya diberi label pasti / perkiraan kantor pusat / belum diketahui. Unit yang menyebut dua provinsi (mis. "Wilayah Maluku dan Papua") tidak ditebak.
+- Filter pulau, provinsi, kabupaten/kota, instansi, metode seleksi, syarat, penghasilan minimal, usia, dan jenis formasi lewat menu filter dua panel dengan jumlah formasi per opsi. Semua filter bisa digabung, mis. Pulau Kalimantan + tanpa TOEFL/IELTS + tanpa tes fisik. Filter aktif tampil sebagai chip yang bisa diubah atau dihapus.
+- Sidebar berisi 7 pulau (Sumatera, Jawa, Bali dan Nusa Tenggara, Kalimantan, Sulawesi, Maluku, Papua) dengan jumlah formasi, plus pintasan Tanpa TOEFL/IELTS, Tanpa STR, SKB full CAT, Tanpa tes fisik, dan Penghasilan minimal Rp8 jt.
+- Kartu formasi memisahkan lokasi, kebutuhan, penghasilan, metode seleksi, dan syarat dokumen, masing-masing dengan ikon dan warna sendiri. Instansi tampil dengan logo dan chip singkatan berwarna.
+- Metode seleksi per instansi (`data/seleksi.json`): komposisi nilai SKB (CAT, praktik, wawancara, psikotes, tes fisik, tes bahasa, tes kesehatan, dan lainnya), tes yang menggugurkan, nomor pengumuman, dan status sumber (dokumen resmi / ringkasan / belum diumumkan). Aturan dicocokkan per jabatan dan jenjang.
+- Persyaratan dokumen tiap formasi tampil saat kartu dibuka, lengkap dengan checklist dokumen siap. Centang tersimpan di browser dan ikut berlaku di formasi lain yang meminta dokumen sama.
+- Provinsi dan kabupaten/kota ditebak dari nama unit kerja (`scripts/provinsi.mjs`) memakai daftar resmi 514 kabupaten/kota (`scripts/wilayah.json`, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT) plus nama kota populer seperti Solo, Purwokerto, dan Labuan Bajo. Hasilnya diberi label pasti / perkiraan kantor pusat / belum diketahui. Unit yang menyebut dua provinsi (mis. "Wilayah Maluku dan Papua") tidak ditebak.
 - Simpan formasi (tersimpan di browser), export CSV, dan link bisa dibagikan (filter tersimpan di URL, `#buka=<id>` membuka satu formasi).
 
 ## Desain
 
-Gaya aplikasi kerja yang bersih seperti Linear: sidebar untuk tampilan dan pintasan filter, kolom pencarian jurusan (Ctrl K / ⌘K atau `/`), chip filter "Properti | operator | nilai", dan tabel padat yang bisa dibuka per baris. Font Geist, latar terang dengan garis tipis, satu warna biru untuk interaksi, merah hanya di logo, tombol utama hitam. Mengikuti mode gelap sistem. Tanpa gradien, tanpa emoji, angka memakai tabular figures, semua bisa dipakai dengan keyboard. Di HP, sidebar menjadi menu samping, baris tabel menjadi dua baris, dan menu filter tampil sebagai lembar bawah dengan tombol "Lihat N formasi".
+Dashboard bergaya aplikasi kerja: sidebar untuk tampilan, pulau, dan pintasan filter, kolom pencarian jurusan (Ctrl K / ⌘K atau `/`), dan chip filter "Properti | operator | nilai". Setiap jenis informasi punya ikon dengan gradasi warna sendiri (lokasi merah muda, kebutuhan biru langit, penghasilan hijau, metode seleksi oranye, syarat abu-abu). Warna kategori tes memakai palet kategorikal yang sudah diuji untuk buta warna. Tersedia mode terang dan gelap (ikut sistem atau dipilih manual, tersimpan di browser). Label "Situs tidak resmi" selalu terlihat di bagian atas. Di HP, sidebar menjadi menu samping dan menu filter tampil sebagai lembar bawah dengan tombol "Lihat N formasi".
+
+Logo instansi diambil dari gambar utama artikel Wikipedia bahasa Indonesia (`scripts/logos.mjs`, dijalankan manual lewat workflow `update-logos.yml`). Sumber tiap logo tercatat di `public/logo/index.json`. Bila logo tidak ada, kartu memakai singkatan berwarna.
 
 ## Menjalankan
 
@@ -28,14 +32,19 @@ npm run dev          # buka http://localhost:5173
 
 Tanpa koneksi ke portal, pakai data contoh: `npm run build:sample`.
 
+Setelah mengubah `data/seleksi.json` atau `scripts/provinsi.mjs`, bangun ulang data yang sudah ada tanpa mengambil ulang dari portal: `node scripts/rebuild.mjs`.
+
 Data diperbarui otomatis oleh GitHub Actions (`.github/workflows/update-data.yml`) pukul 06.00 dan 12.00 WIB, dan bisa dijalankan manual dari tab Actions. Kalau suatu saat portal menolak koneksi dari server GitHub, jalankan `npm run fetch` dari komputer di Indonesia lalu commit `public/data/formasi.json`.
 
 ## Struktur
 
 ```
-scripts/fetch.mjs     ambil event + formasi dari portal, simpan snapshot ke data/raw/
-scripts/build.mjs     ringkas data mentah -> public/data/formasi.json (kamus + baris)
-scripts/provinsi.mjs  kata kunci kota/kabupaten -> provinsi
+scripts/fetch.mjs     ambil event dan formasi dari portal, simpan snapshot ke data/raw/
+scripts/build.mjs     ringkas data mentah menjadi public/data/formasi.json (kamus + baris + metode seleksi)
+scripts/rebuild.mjs   bangun ulang formasi.json dari data yang sudah ada
+scripts/provinsi.mjs  tebak provinsi dan kabupaten/kota dari nama unit kerja
+scripts/logos.mjs     ambil logo instansi dari Wikipedia ke public/logo/
+data/seleksi.json     metode seleksi per instansi, diisi manual dari pengumuman resmi
 public/               situs statis (index.html, app.js, style.css), siap deploy ke Cloudflare Pages / Vercel / GitHub Pages
 data/sample/          data contoh kecil untuk development
 ```
@@ -43,11 +52,11 @@ data/sample/          data contoh kecil untuk development
 ## Etika data
 
 - Hanya endpoint publik yang sama dengan halaman Formasi, maksimal beberapa kali sehari, lalu disajikan dari cache.
-- Tidak memakai logo BKN dan tidak meniru tampilan portal resmi.
-- Data olahan (provinsi, estimasi) selalu diberi label.
+- Tidak memakai logo BKN dan tidak meniru tampilan portal resmi. Logo instansi hanya dipakai sebagai penanda, dengan sumber tercatat.
+- Data olahan (provinsi, kabupaten/kota, metode seleksi, estimasi) selalu diberi label dan sumber.
 
 ## Rencana berikutnya
 
 - Rincian gaji CPNS (80% gaji pokok) vs PNS, tukin per kelas jabatan, potongan.
-- Metode SKB per instansi (CAT / non-CAT) dari pengumuman resmi.
+- Lengkapi metode seleksi Kemensos (Sekolah Rakyat) dan Kementan begitu rinciannya diumumkan, dan cek ulang instansi yang masih berstatus ringkasan ke dokumen resminya.
 - Skor keketatan 5 tingkat (Sangat Longgar sampai Sangat Ketat) berlabel estimasi.

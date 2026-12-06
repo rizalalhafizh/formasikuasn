@@ -2,6 +2,8 @@
 // Bisa dipanggil langsung: node scripts/build.mjs data/raw/<file>.json [file lain ...]
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { tebakProvinsi } from './provinsi.mjs';
 
 // Kamus nilai berulang supaya file kecil: simpan teks sekali, baris cuma menyimpan indeks.
@@ -20,24 +22,26 @@ function makeDict() {
 export const FIELDS = [
   'id', 'event', 'instansi', 'jenis_formasi', 'jabatan', 'lokasi', 'provinsi', 'provinsi_yakin',
   'kebutuhan', 'usia_min', 'usia_max', 'gaji_min', 'gaji_max', 'butuh_str', 'disabilitas',
-  'jurusan', 'syarat', 'jobdesc', 'jenjang',
+  'jurusan', 'syarat', 'jobdesc', 'jenjang', 'kabkota',
 ];
 
 export async function build(raw, meta = {}) {
   const d = {
     event: makeDict(), instansi: makeDict(), jenis_formasi: makeDict(), jabatan: makeDict(),
     lokasi: makeDict(), provinsi: makeDict(), jurusan: makeDict(), syarat: makeDict(),
-    jobdesc: makeDict(), jenjang: makeDict(),
+    jobdesc: makeDict(), jenjang: makeDict(), kabkota: makeDict(),
   };
   const seen = new Set();
   const rows = [];
   const provStat = { ya: 0, tebakan: 0, tidak: 0 };
+  let adaKab = 0;
 
   for (const x of raw) {
     if (seen.has(x.id)) continue;
     seen.add(x.id);
-    const { provinsi, yakin } = tebakProvinsi(x.lokasi_formasi);
+    const { provinsi, yakin, kabkota } = tebakProvinsi(x.lokasi_formasi);
     provStat[yakin]++;
+    if (kabkota) adaKab++;
     const jurusan = String(x.nama_pendidikan || '').split('|').map((s) => s.trim()).filter(Boolean);
     const syarat = (x.persyaratan || []).map((p) => d.syarat.id(`${p.mandatory ? 1 : 0}|${String(p.nama).trim()}`));
     rows.push([
@@ -60,6 +64,7 @@ export async function build(raw, meta = {}) {
       syarat,
       d.jobdesc.id(String(x.jobdesc || '').trim()),
       d.jenjang.id(x.group_pendidikan || ''),
+      d.kabkota.id(kabkota),
     ]);
   }
 
@@ -67,6 +72,8 @@ export async function build(raw, meta = {}) {
     updated: meta.fetchedAt || new Date().toISOString(),
     sumber: 'Data publik halaman Formasi sscasn.bkn.go.id. Diolah ulang; bukan data resmi.',
     events: (meta.events || []).map((e) => e.nama_event),
+    // Metode seleksi per instansi, hasil riset pengumuman resmi (data/seleksi.json, diisi manual).
+    seleksi: existsSync('data/seleksi.json') ? JSON.parse(await readFile('data/seleksi.json', 'utf8')).instansi : {},
     fields: FIELDS,
     dict: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.list])),
     rows,
@@ -76,11 +83,12 @@ export async function build(raw, meta = {}) {
   await writeFile('public/data/formasi.json', json);
   console.log(`Tulis public/data/formasi.json: ${rows.length} formasi, ${(json.length / 1e6).toFixed(1)} MB`);
   console.log(`Provinsi: ${provStat.ya} pasti, ${provStat.tebakan} tebakan kantor pusat, ${provStat.tidak} belum diketahui`);
+  console.log(`Kabupaten/kota terbaca: ${adaKab} formasi`);
   return out;
 }
 
 // Mode CLI
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('build.mjs')) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = process.argv.slice(2);
   if (!files.length) {
     console.error('Pakai: node scripts/build.mjs data/raw/<file>.json');
