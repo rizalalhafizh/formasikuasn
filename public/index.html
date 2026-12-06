@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FormasiKuASN · Cari formasi CASN</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="description" content="Cari formasi CASN berdasarkan jurusan, pulau, provinsi, kabupaten/kota, dan metode seleksi. Persyaratan tiap formasi langsung terlihat. Bukan situs resmi BKN.">
   <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
@@ -53,12 +54,13 @@
     <symbol id="i-chev-down" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pointer" viewBox="0 0 16 16"><path d="M5 2.5v9l2.3-2.1 1.6 3.9 1.7-.7-1.6-3.8H12z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
     <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-grad" viewBox="0 0 16 16"><path d="M1.5 6L8 3l6.5 3L8 9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.2 7.6v3c1.1 1.2 2.4 1.7 3.8 1.7s2.7-.5 3.8-1.7v-3M14.5 6v3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-island" viewBox="0 0 16 16"><path d="M2 12.5c2-1.3 4-1.3 6 0s4 1.3 6 0M8 12V6M8 6C6.5 4.2 4.3 4 3 5M8 6c1.5-1.8 3.7-2 5-1M8 6C7.5 4 8 2.6 9.5 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Navigasi">
-      <div class="brand"><span class="mark"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0504a"/><stop offset="1" stop-color="#b4161d"/></linearGradient></defs><rect width="20" height="20" rx="5.5" fill="url(#gm)"/><path d="M6.5 5.5h7.5M6.5 10h5M6.5 5.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>FormasiKuASN</span></div>
+      <div class="brand"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lm1a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#06b6d4"/></linearGradient><linearGradient id="lm1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="lm1c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lm1a)"/><rect width="40" height="40" rx="11" fill="url(#lm1b)"/><rect x="10" y="9.5" width="20" height="5.6" rx="2.8" fill="#fff"/><rect x="10" y="17.2" width="14.5" height="5.6" rx="2.8" fill="url(#lm1c)"/><rect x="10" y="24.9" width="5.6" height="5.6" rx="2.8" fill="#fff"/></svg></span><span class="wordmark">Formasi<span class="ku">Ku</span><span class="asn">ASN</span></span></div>
 
       <button type="button" class="side-search" id="open-search">
         <svg><use href="#i-search"/></svg><span>Cari jurusan</span><kbd id="kbd-hint">Ctrl K</kbd>
@@ -90,7 +92,7 @@
           <button type="button" data-tema="dark" title="Gelap"><svg><use href="#i-moon"/></svg><span class="sr">Gelap</span></button>
         </div>
         <p class="side-meta" id="meta">Memuat data…</p>
-        <p class="side-note"><svg><use href="#i-info"/></svg><span>Situs tidak resmi. Pendaftaran hanya di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</span></p>
+        <p class="side-note"><svg><use href="#i-info"/></svg><span>Portal informasi independen, bukan situs resmi BKN. Pendaftaran tetap di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</span></p>
       </div>
     </aside>
     <div class="scrim" id="scrim" hidden></div>
@@ -98,31 +100,50 @@
     <main class="main">
       <header class="topbar">
         <button type="button" class="icon-btn only-mobile" id="open-nav" aria-label="Buka navigasi"><svg><use href="#i-menu"/></svg></button>
-        <span class="topbar-brand only-mobile"><span class="mark"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="gm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0504a"/><stop offset="1" stop-color="#b4161d"/></linearGradient></defs><rect width="20" height="20" rx="5.5" fill="url(#gm2)"/><path d="M6.5 5.5h7.5M6.5 10h5M6.5 5.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>FormasiKuASN</span>
+        <span class="topbar-brand only-mobile"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lm2a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#06b6d4"/></linearGradient><linearGradient id="lm2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="lm2c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lm2a)"/><rect width="40" height="40" rx="11" fill="url(#lm2b)"/><rect x="10" y="9.5" width="20" height="5.6" rx="2.8" fill="#fff"/><rect x="10" y="17.2" width="14.5" height="5.6" rx="2.8" fill="url(#lm2c)"/><rect x="10" y="24.9" width="5.6" height="5.6" rx="2.8" fill="#fff"/></svg></span><span class="wordmark">Formasi<span class="ku">Ku</span><span class="asn">ASN</span></span></span>
         <div class="crumbs"><span class="muted">Formasi CASN 2026</span><svg class="sep"><use href="#i-chev"/></svg><span id="crumb-view">Semua formasi</span></div>
-        <span class="unofficial" title="FormasiKuASN tidak berafiliasi dengan BKN atau instansi mana pun"><svg><use href="#i-info"/></svg>Situs tidak resmi</span>
+        <div class="about-anchor">
+          <button type="button" class="about-badge" id="about-btn" aria-expanded="false" aria-controls="about-pop"><svg><use href="#i-info"/></svg><span>Portal informasi<span class="hide-xs"> independen</span></span></button>
+          <div class="menu about-pop" id="about-pop" role="dialog" aria-label="Tentang FormasiKuASN" hidden>
+            <p class="about-h"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lm3a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#06b6d4"/></linearGradient><linearGradient id="lm3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="lm3c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lm3a)"/><rect width="40" height="40" rx="11" fill="url(#lm3b)"/><rect x="10" y="9.5" width="20" height="5.6" rx="2.8" fill="#fff"/><rect x="10" y="17.2" width="14.5" height="5.6" rx="2.8" fill="url(#lm3c)"/><rect x="10" y="24.9" width="5.6" height="5.6" rx="2.8" fill="#fff"/></svg></span>Tentang FormasiKuASN</p>
+            <p>FormasiKuASN adalah portal informasi independen untuk membantu kamu mencari formasi CASN 2026 yang sesuai. Data formasi dirangkum dari portal SSCASN BKN dan diperbarui dua kali sehari.</p>
+            <p>Situs ini bukan situs resmi BKN atau instansi pemerintah. Pendaftaran tetap dilakukan di <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</p>
+            <ul class="about-list">
+              <li><svg><use href="#i-check"/></svg>Gratis, tanpa akun</li>
+              <li><svg><use href="#i-check"/></svg>Tidak pernah meminta NIK, password, atau biaya</li>
+              <li><svg><use href="#i-check"/></svg>Simpanan dan centang syarat hanya tersimpan di browsermu</li>
+            </ul>
+          </div>
+        </div>
         <a class="ghost-link hide-sm" href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN resmi <svg><use href="#i-external"/></svg></a>
       </header>
 
       <section class="hero">
         <div class="hero-text">
-          <h1>Cari formasi CASN 2026 yang cocok dengan preferensimu</h1>
+          <h1 id="hero-title">Cari formasi CASN 2026 yang cocok dengan preferensimu</h1>
           <p id="hero-sub">Mulai dari jurusan di ijazahmu, lalu sesuaikan instansi, pulau, provinsi, kabupaten/kota, dan metode seleksi. Syarat dokumen langsung terlihat.</p>
         </div>
-        <form class="search" id="search-form" role="search" autocomplete="off">
-          <svg class="search-icon"><use href="#i-search"/></svg>
-          <div class="combo">
-            <label for="f-jurusan" class="sr">Jurusan</label>
-            <input id="f-jurusan" type="text" placeholder="Ketik jurusanmu, mis. S-1 Teknologi Pendidikan" role="combobox"
-              aria-autocomplete="list" aria-expanded="false" aria-controls="jurusan-list" spellcheck="false">
-            <ul id="jurusan-list" class="menu combo-list" role="listbox" hidden></ul>
+        <form class="search-grid" id="search-form" role="search" autocomplete="off">
+          <div class="field">
+            <label for="f-jurusan" class="field-l">Jurusan di ijazah</label>
+            <div class="field-box combo">
+              <span class="ic sm g-formasi"><svg><use href="#i-grad"/></svg></span>
+              <input id="f-jurusan" type="text" placeholder="Ketik jurusan, mis. S-1 Teknologi Pendidikan" role="combobox"
+                aria-autocomplete="list" aria-expanded="false" aria-controls="jurusan-list" spellcheck="false">
+              <button type="button" class="icon-btn" id="jurusan-clear" aria-label="Hapus jurusan" hidden><svg><use href="#i-x"/></svg></button>
+              <ul id="jurusan-list" class="menu combo-list" role="listbox" hidden></ul>
+            </div>
           </div>
-          <button type="button" class="icon-btn" id="jurusan-clear" aria-label="Hapus jurusan" hidden><svg><use href="#i-x"/></svg></button>
-          <span class="search-divider" aria-hidden="true"></span>
-          <label for="f-q" class="sr">Kata kunci</label>
-          <input id="f-q" class="search-q" type="search" placeholder="Jabatan, unit, kota">
-          <div class="inst-anchor">
-            <button type="button" class="inst-btn" id="inst-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="inst-menu"></button>
+          <div class="field">
+            <label for="f-q" class="field-l">Jabatan, unit kerja, atau kota</label>
+            <div class="field-box">
+              <span class="ic sm g-orang"><svg><use href="#i-search"/></svg></span>
+              <input id="f-q" type="search" placeholder="Mis. arsiparis, Bandung">
+            </div>
+          </div>
+          <div class="field inst-anchor">
+            <span class="field-l" id="inst-l">Instansi</span>
+            <button type="button" class="field-box inst-btn" id="inst-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="inst-menu" aria-describedby="inst-l"></button>
             <div class="menu inst-menu" id="inst-menu" role="dialog" aria-label="Pilih instansi" hidden>
               <div class="fm-head"><svg><use href="#i-search"/></svg><input type="text" id="inst-search" placeholder="Cari kementerian atau lembaga" aria-label="Cari instansi"></div>
               <div class="inst-list" id="inst-list"></div>

@@ -33,7 +33,18 @@ const state = {
   jurSet: null,
   results: [],
   menuProp: 'pulau',
-  peekId: null,
+  peekIds: new Set(),
+  fs: emptySaved(),     // pencarian khusus di halaman Formasi disimpan
+  jurSetSaved: null,
+};
+
+function emptySaved() { return { jurusan: '', q: '', instansi: new Set() }; }
+// Kolom pencarian (jurusan, kata kunci, instansi) memakai state terpisah di halaman Formasi disimpan.
+const sf = () => (state.view === 'shortlist' ? state.fs : state.f);
+
+const HERO = {
+  hasil: ['Cari formasi CASN 2026 yang cocok dengan preferensimu', 'Mulai dari jurusan di ijazahmu, lalu sesuaikan instansi, pulau, provinsi, kabupaten/kota, dan metode seleksi. Syarat dokumen langsung terlihat.', 'Ketik jurusan, mis. S-1 Teknologi Pendidikan'],
+  shortlist: ['Formasi yang kamu simpan', 'Tersimpan di browser ini saja. Cari di antara formasi yang sudah kamu simpan, cek kembali syarat dokumennya, lalu unduh sebagai CSV bila perlu.', 'Cari jurusan di formasi tersimpan'],
 };
 
 function emptyFilters() {
@@ -250,11 +261,21 @@ const SORTS = {
 
 const curF = () => ({ ...state.f, qt: tokens(state.f.q) });
 
+function passesSaved(x, qt, skip) {
+  const fs = state.fs;
+  if (state.jurSetSaved && !x.jur.some((j) => state.jurSetSaved.has(j))) return false;
+  if (qt.length && !qt.every((t) => x.hay.includes(t))) return false;
+  if (skip !== 'instansi' && fs.instansi.size && !fs.instansi.has(x.instansi)) return false;
+  return true;
+}
+
 function apply({ keepPage = false } = {}) {
   const f = curF();
   state.jurSet = computeJurSet(state.f.jurusan);
+  state.jurSetSaved = computeJurSet(state.fs.jurusan);
+  const sq = tokens(state.fs.q);
   state.results = state.view === 'shortlist'
-    ? state.items.filter((x) => state.shortlist.has(x.id)).sort(SORTS[f.sort])
+    ? state.items.filter((x) => state.shortlist.has(x.id) && passesSaved(x, sq)).sort(SORTS[f.sort])
     : state.items.filter((x) => passes(x, f)).sort(SORTS[f.sort]);
   if (!keepPage) state.shown = PAGE;
   renderChrome(f);
@@ -287,6 +308,12 @@ function renderChrome(f) {
   $('#count-saved').textContent = nf.format(state.shortlist.size);
   $('#crumb-view').textContent = shortlist ? 'Formasi disimpan' : 'Semua formasi';
   $('#summary-title').textContent = shortlist ? 'Ringkasan formasi yang kamu simpan' : 'Ringkasan hasil pencarian';
+  const [title, subHero] = HERO[state.view];
+  $('#hero-title').textContent = title;
+  $('#hero-sub').textContent = subHero;
+  const kosong = shortlist && !state.shortlist.size;
+  $('#search-form').hidden = kosong;
+  $('.summary').hidden = kosong;
 
   const rs = state.results;
   const keb = rs.reduce((s, x) => s + x.kebutuhan, 0);
@@ -300,7 +327,10 @@ function renderChrome(f) {
 
   const shown = Math.min(state.shown, rs.length);
   let sub;
-  if (shortlist) sub = 'Tersimpan di browser ini saja. Filter tidak berlaku di tampilan ini.';
+  if (shortlist) {
+    sub = `Menampilkan ${nf.format(shown)} dari ${nf.format(state.shortlist.size)} formasi yang kamu simpan`;
+    if (state.fs.jurusan) sub += ` yang menerima <b>${esc(jurCase(state.fs.jurusan))}</b>`;
+  }
   else if (state.f.jurusan) sub = `Menampilkan ${nf.format(shown)} dari ${nf.format(rs.length)} formasi yang menerima <b>${esc(jurCase(state.f.jurusan))}</b>`;
   else sub = `Menampilkan ${nf.format(shown)} dari ${nf.format(rs.length)} formasi. Ketik jurusanmu untuk melihat yang menerima ijazahmu.`;
   $('#count-sub').innerHTML = sub;
@@ -492,11 +522,13 @@ function renderMenuList() {
 // ---------- kartu ----------
 function renderList() {
   const list = $('#list');
-  state.peekId = null;
+  state.peekIds = new Set();
   const rows = state.results.slice(0, state.shown);
   if (!rows.length) {
     list.innerHTML = state.view === 'shortlist'
-      ? `<div class="empty"><h2>Belum ada formasi yang disimpan</h2><p>Tekan ikon penanda di kanan atas kartu untuk menyimpan formasi. Simpanan bisa dibandingkan di sini dan diunduh sebagai CSV.</p><button type="button" class="btn btn-ghost" data-act="view-hasil">Lihat semua formasi</button></div>`
+      ? (state.shortlist.size
+        ? `<div class="empty"><h2>Tidak ada formasi tersimpan yang cocok</h2><p>Pencarian di halaman ini hanya mencari di antara formasi yang sudah kamu simpan. Coba kata kunci lain atau hapus pencarian.</p><button type="button" class="btn btn-ghost" data-act="reset-saved">Hapus pencarian</button></div>`
+        : `<div class="empty"><h2>Belum ada formasi yang disimpan</h2><p>Tekan tombol "Simpan" di kanan atas kartu formasi. Formasi yang kamu simpan akan muncul di sini untuk dibandingkan dan bisa diunduh sebagai CSV.</p><button type="button" class="btn btn-primary" data-act="view-hasil">Cari formasi</button></div>`)
       : `<div class="empty"><h2>Tidak ada formasi yang cocok</h2><p>Coba tulis jurusan lebih pendek, misalnya "teknologi pendidikan" tanpa jenjang, atau hapus sebagian filter. Nama jurusan di ijazah bisa berbeda dengan di portal.</p><button type="button" class="btn btn-ghost" data-act="reset">Hapus semua filter</button></div>`;
   } else {
     list.innerHTML = rows.map(cardHtml).join('');
@@ -546,7 +578,7 @@ function cardHtml(x) {
   const pulau = x.pulau !== TIDAK_TAHU ? `<span class="pulau"><i style="--c:${PULAU_COLOR[x.pulau]}"></i>${x.pulau}</span>` : '';
   const scale = 25e6;
   const gajiBar = x.gajiMax ? `<span class="range" aria-hidden="true"><i style="left:${Math.min(100, ((x.gajiMin || 0) / scale) * 100)}%;width:${Math.max(4, Math.min(100, ((x.gajiMax - (x.gajiMin || 0)) / scale) * 100))}%"></i></span>` : '';
-  return `<article class="card ${open ? 'open' : ''} ${state.peekId === x.id ? 'peek' : ''}" role="listitem" data-id="${esc(x.id)}">
+  return `<article class="card ${open ? 'open' : ''} ${state.peekIds.has(x.id) ? 'peek' : ''}" role="listitem" data-id="${esc(x.id)}">
     <div class="c-head">
       ${avatarHtml(x.instansi)}
       <div class="c-title">
@@ -594,7 +626,8 @@ function seleksiHtml(x) {
 }
 
 function detailHtml(x) {
-  const hit = (i) => !!state.jurSet?.has(i);
+  const js = state.view === 'shortlist' ? state.jurSetSaved : state.jurSet;
+  const hit = (i) => !!js?.has(i);
   const jur = [...x.jur].sort((a, b) => hit(b) - hit(a));
   const showAll = state.open.has(`${x.id}:jur`);
   const jurShown = showAll ? jur : jur.slice(0, 24);
@@ -664,26 +697,35 @@ function rerenderCard(id, focusSel) {
 const combo = { active: -1, options: [] };
 const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Di halaman Formasi disimpan, saran jurusan hanya dari formasi yang disimpan.
+function jurCounts() {
+  if (state.view !== 'shortlist') return state.jurusanCount;
+  const c = new Array(state.jurusan.length).fill(0);
+  for (const id of state.shortlist) for (const j of state.byId.get(id)?.jur || []) c[j]++;
+  return c;
+}
+
 function renderCombo() {
   const input = $('#f-jurusan');
   const list = $('#jurusan-list');
   const toks = tokens(input.value);
   $('#jurusan-clear').hidden = !input.value;
   if (!toks.length || document.activeElement !== input) return closeCombo();
+  const counts = jurCounts();
   const opts = [];
-  state.jurNorm.forEach((j, i) => { if (toks.every((t) => j.includes(t))) opts.push(i); });
+  state.jurNorm.forEach((j, i) => { if (counts[i] && toks.every((t) => j.includes(t))) opts.push(i); });
   const exact = norm(input.value);
   if (opts.length === 1 && state.jurNorm[opts[0]] === exact) return closeCombo();
   // Urutan: frasa utuh, lalu kata kunci berurutan, lalu nama yang diawali kata pertama, lalu yang paling banyak formasinya.
   const ordered = new RegExp(toks.map(reEsc).join('.*'));
   const lead = new RegExp(`^(?:[SD]-\\S+ )?${reEsc(toks[0])}`);
   const score = (i) => { const j = state.jurNorm[i]; return (j.includes(exact) ? 4 : 0) + (ordered.test(j) ? 2 : 0) + (lead.test(j) ? 1 : 0); };
-  opts.sort((a, b) => score(b) - score(a) || state.jurusanCount[b] - state.jurusanCount[a]);
+  opts.sort((a, b) => score(b) - score(a) || counts[b] - counts[a]);
   combo.options = opts.slice(0, 10);
   combo.active = -1;
   const re = new RegExp(`(${toks.map(reEsc).join('|')})`, 'gi');
   list.innerHTML = combo.options.length
-    ? combo.options.map((i, k) => `<li role="option" id="opt-${k}" data-i="${i}" aria-selected="false"><span>${esc(jurCase(state.jurusan[i])).replace(re, '<mark>$1</mark>')}</span><span class="n">${nf.format(state.jurusanCount[i])} formasi</span></li>`).join('')
+    ? combo.options.map((i, k) => `<li role="option" id="opt-${k}" data-i="${i}" aria-selected="false"><span>${esc(jurCase(state.jurusan[i])).replace(re, '<mark>$1</mark>')}</span><span class="n">${nf.format(counts[i])} formasi</span></li>`).join('')
     : '<li class="empty-opt" role="option" aria-disabled="true">Tidak ada jurusan dengan nama itu. Coba kata yang lebih pendek.</li>';
   list.hidden = false;
   input.setAttribute('aria-expanded', 'true');
@@ -697,10 +739,9 @@ function closeCombo() {
 
 function pickJurusan(i) {
   $('#f-jurusan').value = jurCase(state.jurusan[i]);
-  state.f.jurusan = jurCase(state.jurusan[i]);
+  sf().jurusan = jurCase(state.jurusan[i]);
   closeCombo();
   $('#jurusan-clear').hidden = false;
-  state.view = 'hasil';
   apply();
 }
 
@@ -716,32 +757,40 @@ function moveCombo(d) {
 // Info kartu turun saat kursor diarahkan dan mendorong kartu di bawahnya. Bila kartu yang menutup
 // berada di atas kartu baru, scroll dikoreksi supaya kartu di bawah kursor tidak ikut bergeser.
 const peekMQ = window.matchMedia('(hover: hover) and (min-width: 861px)');
-const peek = { timer: 0, pending: undefined, lastScroll: 0 };
+const peek = { timer: 0, pending: undefined, lastScroll: 0, pressing: false };
 const cardEl = (id) => (id ? $(`.card[data-id="${CSS.escape(id)}"]`) : null);
 
 function setPeek(id) {
-  if (state.peekId === id) return;
-  const old = cardEl(state.peekId);
   const next = cardEl(id);
-  state.peekId = id;
-  if (old) {
-    const oldAbove = next && (old.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (oldAbove) {
-      const before = next.getBoundingClientRect().top;
-      old.classList.add('snap');
-      old.classList.remove('peek');
-      const after = next.getBoundingClientRect().top;
-      if (Math.abs(after - before) > 0.5) window.scrollBy(0, after - before);
-      requestAnimationFrame(() => requestAnimationFrame(() => old.classList.remove('snap')));
-    } else {
-      old.classList.remove('peek');
-    }
+  const others = [...state.peekIds].filter((x) => x !== id).map(cardEl).filter(Boolean);
+  if (!next) {
+    for (const c of others) c.classList.remove('peek');
+    state.peekIds = new Set();
+    return;
   }
-  next?.classList.add('peek');
+  const keep = new Set([id]);
+  const above = others.filter((c) => c.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
+  for (const c of others) if (!above.includes(c)) c.classList.remove('peek');
+  if (above.length) {
+    // Tutup kartu di atasnya tanpa animasi, lalu geser scroll sebesar tinggi yang hilang.
+    // Bila halaman sudah di paling atas sehingga scroll tidak bisa dikoreksi, kartu itu dibiarkan terbuka.
+    const before = next.getBoundingClientRect().top;
+    for (const c of above) { c.classList.add('snap'); c.classList.remove('peek'); }
+    const delta = before - next.getBoundingClientRect().top;
+    if (delta > 0.5 && window.scrollY + 0.5 < delta) {
+      for (const c of above) { c.classList.add('peek'); keep.add(c.dataset.id); }
+    } else if (delta > 0.5) {
+      window.scrollBy(0, -delta);
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => above.forEach((c) => c.classList.remove('snap'))));
+  }
+  state.peekIds = keep;
+  next.classList.add('peek');
 }
 
 function schedulePeek(id, ms) {
-  if (id === state.peekId) { clearTimeout(peek.timer); peek.pending = undefined; return; }
+  const settled = id ? state.peekIds.has(id) && state.peekIds.size === 1 : !state.peekIds.size;
+  if (settled) { clearTimeout(peek.timer); peek.pending = undefined; return; }
   if (id === peek.pending) return;
   peek.pending = id;
   clearTimeout(peek.timer);
@@ -757,7 +806,7 @@ function miniAvatar(instansi) {
 }
 
 function renderInstBtn() {
-  const sel = [...state.f.instansi];
+  const sel = [...sf().instansi];
   let inner;
   if (sel.length === 1) inner = `${miniAvatar(sel[0])}<span class="lbl">${esc(instSingkat(sel[0]))}</span>`;
   else inner = `<span class="mini all">${icon('i-building')}</span><span class="lbl">${sel.length ? `${sel.length} instansi` : 'Semua instansi'}</span>`;
@@ -767,14 +816,20 @@ function renderInstBtn() {
 
 function renderInstList() {
   const f = curF();
+  const chosen = sf().instansi;
   const counts = new Map();
-  for (const x of state.items) if (passes(x, f, 'instansi')) counts.set(x.instansi, (counts.get(x.instansi) || 0) + 1);
-  for (const v of state.f.instansi) if (!counts.has(v)) counts.set(v, 0);
+  if (state.view === 'shortlist') {
+    const sq = tokens(state.fs.q);
+    for (const id of state.shortlist) { const x = state.byId.get(id); if (x && passesSaved(x, sq, 'instansi')) counts.set(x.instansi, (counts.get(x.instansi) || 0) + 1); }
+  } else {
+    for (const x of state.items) if (passes(x, f, 'instansi')) counts.set(x.instansi, (counts.get(x.instansi) || 0) + 1);
+  }
+  for (const v of chosen) if (!counts.has(v)) counts.set(v, 0);
   const q = ($('#inst-search').value || '').trim().toLowerCase();
   const rows = [...counts.entries()]
     .filter(([v]) => !q || `${instSingkat(v)} ${v}`.toLowerCase().includes(q))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'id'));
-  $('#inst-list').innerHTML = rows.map(([v, n]) => `<label class="opt ${n || state.f.instansi.has(v) ? '' : 'zero'}"><input type="checkbox" name="instansi" value="${esc(v)}" ${state.f.instansi.has(v) ? 'checked' : ''}><span class="box">${icon('i-check')}</span>${miniAvatar(v)}<span class="lbl"><b>${esc(instSingkat(v))}</b>${instSingkat(v) !== v ? `<small>${esc(v)}</small>` : ''}</span><span class="n">${nf.format(n)}</span></label>`).join('')
+  $('#inst-list').innerHTML = rows.map(([v, n]) => `<label class="opt ${n || chosen.has(v) ? '' : 'zero'}"><input type="checkbox" name="instansi" value="${esc(v)}" ${chosen.has(v) ? 'checked' : ''}><span class="box">${icon('i-check')}</span>${miniAvatar(v)}<span class="lbl"><b>${esc(instSingkat(v))}</b>${instSingkat(v) !== v ? `<small>${esc(v)}</small>` : ''}</span><span class="n">${nf.format(n)}</span></label>`).join('')
     || '<p class="fm-hint">Instansi tidak ditemukan.</p>';
 }
 
@@ -830,9 +885,11 @@ function readUrl() {
 }
 
 function writeControls() {
-  $('#f-jurusan').value = jurCase(state.f.jurusan);
-  $('#jurusan-clear').hidden = !state.f.jurusan;
-  $('#f-q').value = state.f.q;
+  const s = sf();
+  $('#f-jurusan').value = jurCase(s.jurusan);
+  $('#f-jurusan').placeholder = HERO[state.view][2];
+  $('#jurusan-clear').hidden = !s.jurusan;
+  $('#f-q').value = s.q;
   $('#f-sort').value = state.f.sort;
 }
 
@@ -902,7 +959,7 @@ function bind() {
 
   // pencarian
   const jur = $('#f-jurusan');
-  const applyJur = debounce(() => { state.f.jurusan = jur.value.trim(); apply(); }, 220);
+  const applyJur = debounce(() => { sf().jurusan = jur.value.trim(); apply(); }, 220);
   jur.addEventListener('input', () => { renderCombo(); applyJur(); });
   jur.addEventListener('focus', renderCombo);
   jur.addEventListener('blur', () => setTimeout(closeCombo, 120));
@@ -916,16 +973,15 @@ function bind() {
     const li = e.target.closest('li[data-i]');
     if (li) { e.preventDefault(); pickJurusan(Number(li.dataset.i)); }
   });
-  $('#jurusan-clear').addEventListener('click', () => { jur.value = ''; state.f.jurusan = ''; $('#jurusan-clear').hidden = true; jur.focus(); apply(); });
+  $('#jurusan-clear').addEventListener('click', () => { jur.value = ''; sf().jurusan = ''; $('#jurusan-clear').hidden = true; jur.focus(); apply(); });
   $('#search-form').addEventListener('submit', (e) => {
     e.preventDefault();
     closeCombo();
-    state.f.jurusan = jur.value.trim();
-    state.f.q = $('#f-q').value.trim();
-    state.view = 'hasil';
+    sf().jurusan = jur.value.trim();
+    sf().q = $('#f-q').value.trim();
     apply();
   });
-  $('#f-q').addEventListener('input', debounce((e) => { state.f.q = e.target.value.trim(); apply(); }, 220));
+  $('#f-q').addEventListener('input', debounce((e) => { sf().q = e.target.value.trim(); apply(); }, 220));
 
   const focusSearch = () => { setNav(false); jur.focus(); jur.select(); };
   $('#open-search').addEventListener('click', focusSearch);
@@ -946,7 +1002,7 @@ function bind() {
     const p = e.target.closest('[data-preset]');
     const pl = e.target.closest('[data-pulau]');
     const f = state.f;
-    if (v) { state.view = v.dataset.view; state.open.clear(); setNav(false); apply(); window.scrollTo({ top: 0 }); return; }
+    if (v) { state.view = v.dataset.view; state.open.clear(); closeInst(false); setNav(false); writeControls(); apply(); window.scrollTo({ top: 0 }); return; }
     if (pl) {
       const name = pl.dataset.pulau;
       if (state.view === 'hasil' && f.pulau.has(name)) f.pulau.delete(name); else f.pulau.add(name);
@@ -957,7 +1013,7 @@ function bind() {
       else if (key === 'fullcat') { f.bentuk.clear(); if (!on) f.bentuk.add('Full CAT'); }
       else f[key] = !on;
     } else return;
-    state.view = 'hasil';
+    if (state.view !== 'hasil') { state.view = 'hasil'; writeControls(); }
     setNav(false);
     apply();
   });
@@ -1009,6 +1065,13 @@ function bind() {
     if (e.key === 'Enter' && e.target.id === 'fm-usia') { e.preventDefault(); closeMenu(); }
   });
 
+  // keterangan portal informasi
+  const about = $('#about-pop');
+  const setAbout = (open) => { about.hidden = !open; $('#about-btn').setAttribute('aria-expanded', open); };
+  $('#about-btn').addEventListener('click', () => setAbout(about.hidden));
+  document.addEventListener('mousedown', (e) => { if (!about.hidden && !e.target.closest('.about-anchor')) setAbout(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !about.hidden) setAbout(false); });
+
   // pilihan instansi
   $('#inst-btn').addEventListener('click', () => { if ($('#inst-menu').hidden) openInst(); else closeInst(); });
   $('#inst-search').addEventListener('input', renderInstList);
@@ -1016,13 +1079,12 @@ function bind() {
   $('#inst-menu').addEventListener('change', (e) => {
     const t = e.target;
     if (t.name !== 'instansi') return;
-    if (t.checked) state.f.instansi.add(t.value); else state.f.instansi.delete(t.value);
-    state.view = 'hasil';
+    if (t.checked) sf().instansi.add(t.value); else sf().instansi.delete(t.value);
     apply();
   });
   $('#inst-menu').addEventListener('click', (e) => {
     const act = e.target.closest('[data-inst]')?.dataset.inst;
-    if (act === 'clear') { state.f.instansi.clear(); apply(); }
+    if (act === 'clear') { sf().instansi.clear(); apply(); }
     else if (act === 'done') closeInst();
   });
   document.addEventListener('mousedown', (e) => {
@@ -1037,21 +1099,27 @@ function bind() {
   const list = $('#list');
   window.addEventListener('scroll', () => { peek.lastScroll = performance.now(); }, { passive: true });
   list.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || !peekMQ.matches) return;
+    if (e.pointerType !== 'mouse' || !peekMQ.matches || peek.pressing) return;
     // abaikan gerakan semu saat halaman sedang di-scroll supaya kartu tidak membuka sendiri
     if (performance.now() - peek.lastScroll < 150) return;
     const id = e.target.closest('.card')?.dataset.id || null;
     schedulePeek(id, id ? 90 : 220);
   });
   list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') schedulePeek(null, 220); });
+  // Saat tombol mouse ditekan, jangan ubah susunan kartu supaya klik tidak meleset.
+  list.addEventListener('pointerdown', () => { peek.pressing = true; clearTimeout(peek.timer); peek.pending = undefined; });
+  window.addEventListener('pointerup', () => { peek.pressing = false; });
+  // Fokus dari keyboard (Tab) ikut membuka info kartu.
   list.addEventListener('focusin', (e) => {
     const card = e.target.closest('.card');
-    if (card && peekMQ.matches) { clearTimeout(peek.timer); peek.pending = undefined; setPeek(card.dataset.id); }
+    if (!card || !peekMQ.matches || !e.target.matches(':focus-visible')) return;
+    clearTimeout(peek.timer); peek.pending = undefined; setPeek(card.dataset.id);
   });
   list.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'reset') return reset();
-    if (act === 'view-hasil') { state.view = 'hasil'; return apply(); }
+    if (act === 'view-hasil') { state.view = 'hasil'; writeControls(); window.scrollTo({ top: 0 }); return apply(); }
+    if (act === 'reset-saved') { state.fs = emptySaved(); writeControls(); return apply(); }
     const card = e.target.closest('.card');
     if (!card) return;
     const id = card.dataset.id;
