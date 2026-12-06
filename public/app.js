@@ -58,8 +58,8 @@ async function load() {
   state.items = data.rows.map((r) => {
     const instansi = D.instansi[r[F.instansi]];
     const lokasi = D.lokasi[r[F.lokasi]];
-    const parts = lokasi.split('|').map((s) => s.trim()).filter(Boolean);
-    const unitParts = (parts[0] === instansi ? parts.slice(1) : parts);
+    const parts = lokasi.split('|').map((s) => smartCase(s.trim())).filter(Boolean);
+    const unitParts = (parts[0].toLowerCase() === instansi.toLowerCase() ? parts.slice(1) : parts);
     const meaningful = unitParts.filter((p, i) => i === 0 || !GENERIC_UNIT.test(p));
     const syarat = r[F.syarat].map((i) => {
       const s = D.syarat[i];
@@ -94,7 +94,9 @@ async function load() {
 
   const tgl = new Date(data.updated).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
   const total = state.items.reduce((s, x) => s + x.kebutuhan, 0);
-  $('#meta').innerHTML = `${nf.format(state.items.length)} formasi, ${nf.format(total)} kebutuhan${data.events?.length ? ` dari ${esc(data.events.join(', '))}` : ''}. Data diambil ${esc(tgl)} WIB.`;
+  const ev = data.events?.length ? ` dari ${data.events.length > 1 ? `${data.events.length} seleksi` : esc(data.events[0])}` : '';
+  $('#meta').innerHTML = `${nf.format(state.items.length)} formasi, ${nf.format(total)} kebutuhan${ev}. Data diambil ${esc(tgl)} WIB.`;
+  $('#meta').title = (data.events || []).join(', ');
 }
 
 // ---------- filter ----------
@@ -146,6 +148,7 @@ function apply({ keepPage = false } = {}) {
 
 // ---------- facets ----------
 const FACET_LIMIT = 6;
+const PULAU_JAWA = ['DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur', 'Banten'];
 
 function renderFacets(f) {
   for (const box of $$('.facet[data-facet]')) {
@@ -215,6 +218,7 @@ function renderHead() {
   fc.textContent = chips.length;
   $('#sl-count').textContent = state.shortlist.size;
   $('#sheet-apply').textContent = `Lihat ${nf.format(n)} formasi`;
+  $('#preset-jawa').textContent = PULAU_JAWA.every((p) => state.f.provinsi.has(p)) ? 'Batalkan Pulau Jawa' : 'Pilih semua Pulau Jawa';
   $('#tab-hasil').setAttribute('aria-selected', state.view === 'hasil');
   $('#tab-shortlist').setAttribute('aria-selected', state.view === 'shortlist');
 }
@@ -285,7 +289,7 @@ function detailHtml(x) {
   const syarat = x.syarat.length
     ? `<ol class="syarat">${x.syarat.map((s) => `<li class="${s.wajib ? 'wajib' : 'opsional'}"><span class="w">${s.wajib ? 'Wajib' : 'Opsional'}</span>${esc(s.nama)}</li>`).join('')}</ol>`
     : '<p class="jobdesc">Tidak ada syarat khusus yang dicantumkan di portal. Tetap cek pengumuman instansi.</p>';
-  const unitFull = x.lokasiParts.filter((p) => p !== x.instansi).join(' › ');
+  const unitFull = x.lokasiParts.filter((p) => p.toLowerCase() !== x.instansi.toLowerCase()).join(' › ');
   const lokasiNote = x.yakin === 'ya' ? '' : x.yakin === 'tebakan' ? ' (perkiraan)' : ' (belum diketahui)';
   return `
     <div>
@@ -482,6 +486,11 @@ function bind() {
   });
   $('#f-usia').addEventListener('input', debounce((e) => { const v = Number(e.target.value); state.f.usia = v >= 15 && v <= 70 ? v : 0; apply(); }, 300));
   for (const s of $$('.facet-search')) s.addEventListener('input', () => renderFacets({ ...state.f, qt: tokens(state.f.q) }));
+  $('#preset-jawa').addEventListener('click', () => {
+    const all = PULAU_JAWA.every((p) => state.f.provinsi.has(p));
+    for (const p of PULAU_JAWA) all ? state.f.provinsi.delete(p) : state.f.provinsi.add(p);
+    apply();
+  });
   $('#filters').addEventListener('click', (e) => {
     const more = e.target.closest('.facet-more');
     if (!more) return;

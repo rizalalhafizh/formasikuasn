@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 // Tebak provinsi dari teks lokasi_formasi (portal tidak punya kolom provinsi).
 // Urutan penting: kata kunci yang lebih panjang/lebih spesifik dicek dulu.
 // Tambahkan kata kunci di sini kalau ada unit yang belum ketemu provinsinya.
@@ -12,7 +14,7 @@ export const PROVINSI = {
   'Sumatera Selatan': ['sumatera selatan', 'palembang', 'lubuklinggau', 'prabumulih', 'pagar alam', 'ogan', 'muara enim', 'banyuasin', 'musi', 'lahat'],
   'Bangka Belitung': ['bangka belitung', 'pangkalpinang', 'pangkal pinang', 'bangka', 'belitung'],
   'Bengkulu': ['bengkulu', 'rejang lebong', 'mukomuko', 'kepahiang', 'seluma', 'kaur'],
-  'Lampung': ['lampung', 'bandar lampung', 'metro', 'tulang bawang', 'pesawaran', 'pringsewu', 'tanggamus', 'way kanan', 'mesuji'],
+  'Lampung': ['lampung', 'bandar lampung', 'metro', 'tulang bawang', 'pesawaran', 'pringsewu', 'tanggamus', 'way kanan', 'mesuji', 'way kambas', 'bukit barisan selatan'],
   'DKI Jakarta': ['dki jakarta', 'jakarta', 'kepulauan seribu'],
   'Banten': ['banten', 'serang', 'cilegon', 'tangerang', 'pandeglang', 'lebak', 'serpong', 'ujung kulon'],
   'Jawa Barat': ['jawa barat', 'bandung', 'bogor', 'bekasi', 'depok', 'cimahi', 'sukabumi', 'cirebon', 'tasikmalaya', 'banjar', 'cianjur', 'garut', 'ciamis', 'kuningan', 'indramayu', 'majalengka', 'sumedang', 'subang', 'purwakarta', 'karawang', 'pangandaran', 'cinagara', 'ciawi', 'lembang', 'jatinangor', 'citarum', 'ciliwung', 'cimanuk', 'citanduy', 'gunung ciremai', 'gunung gede', 'gunung halimun', 'sunan gunung djati'],
@@ -36,37 +38,58 @@ export const PROVINSI = {
   'Maluku': ['maluku', 'ambon', 'tual', 'seram', 'buru', 'kepulauan aru', 'tanimbar', 'manusela'],
   'Maluku Utara': ['maluku utara', 'ternate', 'tidore', 'halmahera', 'morotai', 'sula', 'aketajawe'],
   'Papua Barat Daya': ['papua barat daya', 'sorong', 'raja ampat', 'tambrauw', 'maybrat'],
-  'Papua Barat': ['papua barat', 'manokwari', 'fakfak', 'kaimana', 'teluk bintuni', 'teluk wondama', 'teluk cenderawasih'],
+  'Papua Barat': ['papua barat', 'manokwari', 'fakfak', 'kaimana', 'teluk bintuni', 'teluk wondama', 'teluk cenderawasih', 'teluk cendrawasih'],
   'Papua Selatan': ['papua selatan', 'merauke', 'boven digoel', 'mappi', 'asmat', 'wasur'],
   'Papua Tengah': ['papua tengah', 'nabire', 'mimika', 'timika', 'paniai', 'puncak jaya', 'dogiyai', 'deiyai', 'intan jaya'],
   'Papua Pegunungan': ['papua pegunungan', 'jayawijaya', 'wamena', 'lanny jaya', 'tolikara', 'yahukimo', 'pegunungan bintang', 'lorentz'],
   'Papua': ['papua', 'jayapura', 'biak', 'sarmi', 'keerom', 'kepulauan yapen', 'waropen', 'mamberamo'],
 };
 
+// Normalisasi teks untuk pencocokan: huruf kecil, tanda baca jadi spasi, buang kata "dan".
+export const normTeks = (s) => String(s || '').toLowerCase().replace(/-/g, ' ').replace(/[^a-z0-9| ]+/g, ' ').replace(/\bdan\b/g, ' ').replace(/ +/g, ' ').trim();
+
+// 514 kabupaten/kota (Kepmendagri, via github.com/cahyadsn/wilayah, MIT License).
+const WILAYAH = JSON.parse(readFileSync(new URL('./wilayah.json', import.meta.url), 'utf8')).kabkota;
+
+function buildKeywords() {
+  const kws = [];
+  for (const [prov, list] of Object.entries(PROVINSI)) for (const k of list) kws.push([normTeks(k), prov]);
+  for (const [base, kind, prov, ambigu] of WILAYAH) {
+    const pref = kind === 'kota' ? ['kota'] : ['kabupaten', 'kab'];
+    // Nama yang dipakai dua provinsi (mis. Banjar) hanya dicocokkan bila ada awalan Kab./Kota.
+    if (!ambigu) {
+      kws.push([base, prov]);
+      if (base.includes(' ')) kws.push([base.replace(/ /g, ''), prov]); // "tanjungbalai"
+    }
+    for (const p of pref) kws.push([`${p} ${base}`, prov]);
+  }
+  const seen = new Map();
+  for (const [k, prov] of kws) if (!seen.has(k)) seen.set(k, prov);
+  return [...seen.entries()].sort((a, b) => b[0].length - a[0].length);
+}
+
 // Daftar [kata kunci, provinsi] diurutkan dari yang paling panjang.
-const KEYWORDS = Object.entries(PROVINSI)
-  .flatMap(([prov, kws]) => kws.map((k) => [k, prov]))
-  .sort((a, b) => b[0].length - a[0].length);
+const KEYWORDS = buildKeywords();
 
 // Unit yang biasanya berkantor di kantor pusat (Jakarta) kalau tidak ada nama daerah.
-const KANTOR_PUSAT = /\b(sekretariat jenderal|direktorat jenderal|direktorat|biro|inspektorat|badan|pusat|deputi|sekretariat utama|kantor pusat)\b/i;
+const KANTOR_PUSAT = /\b(sekretariat jenderal|direktorat jenderal|direktorat|biro|inspektorat|pusat|deputi|sekretariat utama|kantor pusat)\b/;
 
-function hasWord(text, kw) {
-  const re = new RegExp(`(^|[^a-z])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`);
-  return re.test(text);
-}
+const hasWord = (text, kw) => {
+  const i = text.indexOf(kw);
+  if (i < 0) return false;
+  return new RegExp(`(^|[^a-z0-9])${kw}([^a-z0-9]|$)`).test(text);
+};
 
 /**
  * @param {string} lokasi teks lokasi_formasi, mis. "Instansi | Unit | Subunit"
  * @returns {{provinsi: string, yakin: 'ya'|'tebakan'|'tidak'}}
  */
 export function tebakProvinsi(lokasi) {
-  const parts = String(lokasi || '').toLowerCase().split('|').map((s) => s.trim());
+  const parts = normTeks(lokasi).split('|').map((s) => s.trim());
   // Formasi regional mencakup beberapa provinsi sekaligus; jangan ditebak.
   if (parts.some((p) => /\bregional\b/.test(p))) return { provinsi: 'Belum diketahui', yakin: 'tidak' };
   // Bagian pertama biasanya nama instansi; cek dari unit paling spesifik ke umum.
   for (const part of parts.slice(1).reverse().concat(parts[0])) {
-    if (/wilayah\s+[ivxlc]+\b/.test(part) && !KEYWORDS.some(([k]) => hasWord(part, k))) continue;
     for (const [kw, prov] of KEYWORDS) {
       if (hasWord(part, kw)) return { provinsi: prov, yakin: 'ya' };
     }

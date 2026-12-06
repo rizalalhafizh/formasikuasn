@@ -9,7 +9,7 @@ Pencari formasi CASN yang lebih mudah: masukkan jurusan, lihat semua formasi yan
 - Cari berdasarkan jurusan (toleran penulisan, mis. "s1 teknologi pendidikan").
 - Filter instansi, provinsi, jenis formasi, gaji maksimal, usia, butuh STR.
 - Persyaratan dokumen tiap formasi tampil langsung (Wajib/Opsional) tanpa membuka satu per satu.
-- Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`), dengan label pasti / tebakan / belum diketahui.
+- Provinsi ditebak dari nama unit kerja (`scripts/provinsi.mjs`) memakai daftar resmi 514 kabupaten/kota (`scripts/wilayah.json`, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT) plus kata kunci tambahan seperti nama taman nasional. Hasilnya diberi label pasti / perkiraan kantor pusat / belum diketahui. Ada tombol cepat "Pilih semua Pulau Jawa".
 - Shortlist tersimpan di browser, export CSV, dan link bisa dibagikan (filter tersimpan di URL, `#buka=<id>` membuka satu formasi).
 
 ## Desain
@@ -27,7 +27,7 @@ npm run dev          # buka http://localhost:5173
 
 Tanpa koneksi ke portal, pakai data contoh: `npm run build:sample`.
 
-`api-rekrutmen.bkn.go.id` kadang menolak koneksi dari server luar negeri. Kalau workflow GitHub Actions (`.github/workflows/update-data.yml`) gagal, jalankan `npm run fetch` dari komputer di Indonesia lalu commit `public/data/formasi.json`.
+Data diperbarui otomatis oleh GitHub Actions (`.github/workflows/update-data.yml`) pukul 06.00 dan 12.00 WIB, dan bisa dijalankan manual dari tab Actions. Kalau suatu saat portal menolak koneksi dari server GitHub, jalankan `npm run fetch` dari komputer di Indonesia lalu commit `public/data/formasi.json`.
 
 ## Struktur
 

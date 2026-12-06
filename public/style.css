@@ -100,6 +100,7 @@ input:focus-visible, select:focus-visible { background-color: #fff !important; o
 .check .n { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
 .check.zero { color: var(--ink-3); }
 .facet-more { margin-top: 6px; font-size: 15px; }
+.preset { display: block; margin: 0 0 8px; font-size: 15px; }
 .radio-list { display: grid; gap: 4px; }
 .radio-list label { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
 .radio-list input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
